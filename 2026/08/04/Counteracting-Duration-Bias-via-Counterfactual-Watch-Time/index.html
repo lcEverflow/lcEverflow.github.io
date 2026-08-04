@@ -1,0 +1,855 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time | Charles's Blog</title><meta name="author" content="Charleslc"><meta name="copyright" content="Charleslc"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="CWM 论文精读：将观看时长建模为被视频长度右截断的反事实观看时长。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time">
+<meta property="og:url" content="https://lceverflow.github.io/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/index.html">
+<meta property="og:site_name" content="Charles&#39;s Blog">
+<meta property="og:description" content="CWM 论文精读：将观看时长建模为被视频长度右截断的反事实观看时长。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://lceverflow.github.io/img/avatar.jpg">
+<meta property="article:published_time" content="2026-08-04T14:20:00.000Z">
+<meta property="article:modified_time" content="2026-08-04T14:20:00.000Z">
+<meta property="article:author" content="Charleslc">
+<meta property="article:tag" content="CWM">
+<meta property="article:tag" content="Duration Bias">
+<meta property="article:tag" content="推荐系统">
+<meta property="article:tag" content="观看时长">
+<meta property="article:tag" content="视频推荐">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://lceverflow.github.io/img/avatar.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time",
+  "url": "https://lceverflow.github.io/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/",
+  "image": "https://lceverflow.github.io/img/avatar.jpg",
+  "datePublished": "2026-08-04T14:20:00.000Z",
+  "dateModified": "2026-08-04T14:20:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Charleslc",
+      "url": "https://lcEverflow.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://lceverflow.github.io/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.4"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.9/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 8.1.1"></head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/themes/blue/pace-theme-minimal.min.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">12</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img fixed" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Charles's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-08-04T14:20:00.000Z" title="发表于 2026-08-04 22:20:00">2026-08-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-08-04T14:20:00.000Z" title="更新于 2026-08-04 22:20:00">2026-08-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/">论文阅读</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">8.1k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>28分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><blockquote>
+<p>本文由 Obsidian 精读笔记同步；方法与因果结构图均采用论文原图。</p>
+</blockquote>
+<h2 id="0-论文信息与阅读范围"><a href="#0-论文信息与阅读范围" class="headerlink" title="0. 论文信息与阅读范围"></a>0. 论文信息与阅读范围</h2><ul>
+<li><strong>中文意译</strong>：通过反事实观看时长消除视频推荐中的时长偏差</li>
+<li><strong>作者</strong>：Haiyuan Zhao, Guohao Cai, Jieming Zhu, Zhenhua Dong, Jun Xu, Ji-Rong Wen</li>
+<li><strong>机构</strong>：中国人民大学、华为诺亚方舟实验室</li>
+<li><strong>会议</strong>：KDD 2024，Research Track，pp. 4455–4466</li>
+<li><strong>DOI</strong>：<a target="_blank" rel="noopener" href="https://doi.org/10.1145/3637528.3671817">10.1145&#x2F;3637528.3671817</a></li>
+<li><strong>论文 PDF</strong>：<a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2406.07932">arXiv:2406.07932</a></li>
+<li><strong>代码</strong>：<a target="_blank" rel="noopener" href="https://github.com/hyz20/CWM">hyz20&#x2F;CWM</a></li>
+<li><strong>阅读日期</strong>：2026-08-04</li>
+<li><strong>实际阅读范围</strong>：正文、方法公式、主实验表、消融、线上实验与附录 A–D</li>
+</ul>
+<hr>
+<h2 id="1-一页结论"><a href="#1-一页结论" class="headerlink" title="1. 一页结论"></a>1. 一页结论</h2><h3 id="1-1-一句话总结"><a href="#1-1-一句话总结" class="headerlink" title="1.1 一句话总结"></a>1.1 一句话总结</h3><p>这篇论文把短视频单次曝光的<strong>观测观看时长</strong>解释为“真实兴趣对应的反事实观看时长 CWT 被视频长度右截断后的结果”，再用<strong>经济学效用模型 + 右删失似然</strong>训练排序模型，从而同时改善兴趣排序和观看时长预测。</p>
+<h3 id="1-2-论文解决什么问题"><a href="#1-2-论文解决什么问题" class="headerlink" title="1.2 论文解决什么问题"></a>1.2 论文解决什么问题</h3><p>论文研究的是<strong>短视频推荐中的单条视频观看时长建模</strong>，不是用户整个 Session 的累计使用时长。它要解决的核心问题是：观看时长同时受用户兴趣和视频本身长度影响，因而不是一个干净的兴趣标签。</p>
+<p>设用户 $u$ 对视频 $v$ 的：</p>
+<ul>
+<li>特征为 $x_{u,v}$；</li>
+<li>视频时长为 $d_v$；</li>
+<li>日志中观测到的观看时长为 $w_{u,v}$；</li>
+<li>如果视频足够长，用户基于兴趣本来愿意观看的时间为 $w^c_{u,v}$，即 CWT（Counterfactual Watch Time）。</li>
+</ul>
+<p>论文的核心观测模型是：</p>
+<div class="math-display">$$ w_{u,v}=\min(w^c_{u,v},d_v). $$</div>
+
+<p>所以：</p>
+<div class="math-display">$$ \begin{cases} w^c_{u,v}=w_{u,v}, &amp; w_{u,v}&lt;d_v,\\ w^c_{u,v}\ge d_v, &amp; w_{u,v}=d_v. \end{cases} $$</div>
+
+<p>未完播样本给出了 CWT 的精确观测；完播样本只给出了 CWT 的下界。后者在统计上是典型的<strong>右删失（right censoring）</strong>。</p>
+<h3 id="1-3-为什么以前的方法不够好"><a href="#1-3-为什么以前的方法不够好" class="headerlink" title="1.3 为什么以前的方法不够好"></a>1.3 为什么以前的方法不够好</h3><p>PCR、WTG、D2Q 等标签校正方法通常按视频时长分组、归一化或分位数化观看时长。它们缓解了“长视频天然产生更长观看时长”的尺度问题，但仍有一个共同缺陷：容易把不同长度视频的完播样本都映射成相同或近似相同的最高兴趣。</p>
+<p>例如：</p>
+<ul>
+<li>完整看完 10 秒视频，只说明用户至少愿意看 10 秒；</li>
+<li>完整看完 60 秒视频，说明用户至少愿意看 60 秒；</li>
+<li>两者都叫“100% 完播”，但兴趣证据强度显然不同。</li>
+</ul>
+<p>论文在 KuaiRand 和 WeChat 上按视频长度分析完播样本，发现长视频完播样本的点赞、转发等显式正反馈比例更高。这直接反驳了“所有完播样本都是同等高兴趣”的隐含假设。</p>
+<p>更根本地说，任何只对观测时长做确定性逆变换的方法，都无法从 $w_{u,v}&#x3D;d_v$ 唯一恢复 $w^c_{u,v}$ 或兴趣：此时只能知道它超过一个阈值，而不能知道具体是多少。</p>
+<h3 id="1-4-真正的创新点"><a href="#1-4-真正的创新点" class="headerlink" title="1.4 真正的创新点"></a>1.4 真正的创新点</h3><ol>
+<li><strong>重新解释标签生成机制</strong>：把 duration bias 从“不同长度的观看时长尺度不一致”改写为“潜在观看需求被视频长度截断”。这是论文最重要的范式变化。</li>
+<li><strong>提出 CWT</strong>：用“视频足够长时用户愿意看多久”表示与兴趣对应的潜在观看时长。</li>
+<li><strong>经济学视角建模观看停止点</strong>：用户在边际观看收益等于边际观看成本时停止，CWT 就是累计效用最大的时间。</li>
+<li><strong>cost-based transform</strong>：构造兴趣与 CWT 的单调可逆映射。</li>
+<li><strong>counterfactual likelihood</strong>：未完播样本用点似然，完播样本用右尾概率，而不是把视频时长当精确回归标签。</li>
+<li><strong>兼容不同 backbone</strong>：CWM 主要改造标签、输出空间和 Loss，可接到 FM、DCN、AutoInt 等模型上。</li>
+</ol>
+<h3 id="1-5-是否值得精读、复现与迁移"><a href="#1-5-是否值得精读、复现与迁移" class="headerlink" title="1.5 是否值得精读、复现与迁移"></a>1.5 是否值得精读、复现与迁移</h3><ul>
+<li><strong>精读价值：高</strong>。最大的价值不是某个网络结构，而是对行为日志“观测机制”的重新建模。</li>
+<li><strong>复现价值：中高</strong>。代码和公共数据可用，主体公式简单；但 relevance ranking 的评估标签带有较强人工定义色彩，需要谨慎解释。</li>
+<li><strong>迁移价值：高</strong>。如果业务中存在大量 $w&#x3D;d$ 的完播点质量，优先尝试右删失 Loss，通常比直接替换 backbone 更值得。</li>
+<li><strong>最重要的亮点</strong>：把完播从“精确最高兴趣标签”改为“真实需求的下界”。</li>
+<li><strong>最大疑点</strong>：评估 relevance ranking 时使用的“兴趣真值”仍由观看时长规则构造，与论文的方法叙事并不完全独立。</li>
+</ul>
+<hr>
+<h2 id="2-核心-Claim-与证据地图"><a href="#2-核心-Claim-与证据地图" class="headerlink" title="2. 核心 Claim 与证据地图"></a>2. 核心 Claim 与证据地图</h2><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>论文证据</th>
+<th>疑点 &#x2F; 我的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完播样本并不代表同等兴趣</td>
+<td>Fig. 1：完播样本中，长视频的显式正反馈比例更高</td>
+<td>显式反馈本身有选择偏差和噪声，但趋势足以否定“同等兴趣”这一强假设</td>
+</tr>
+<tr>
+<td>CWT 截断可以解释真实观看行为</td>
+<td>Fig. 3 的重复播放、Fig. 4–5 的时长双峰分布</td>
+<td>这是解释性证据，不是对个体 CWT 的直接观测；高峰也可能来自平台交互和内容结构</td>
+</tr>
+<tr>
+<td>CWM 比已有 duration debiasing 更有效</td>
+<td>Table 2–4：三数据集、三 backbone、两类任务总体领先</td>
+<td>并非每个指标都第一，例如 WeChat + DCN 的 XAUC 上 D2Q 高于 CWM；“全面最优”应改成“几乎全面领先”</td>
+</tr>
+<tr>
+<td>方法有线上价值</td>
+<td>Table 5：一周 A&#x2F;B，MWT +2.9%、VV +2.5%、CTR +0.3%</td>
+<td>线上证据最有价值，但论文未披露置信区间、用户规模、长期留存、负反馈和生态指标</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="3-问题背景与旧方法瓶颈"><a href="#3-问题背景与旧方法瓶颈" class="headerlink" title="3. 问题背景与旧方法瓶颈"></a>3. 问题背景与旧方法瓶颈</h2><h3 id="3-1-这是“短视频观看时长”的什么问题"><a href="#3-1-这是“短视频观看时长”的什么问题" class="headerlink" title="3.1 这是“短视频观看时长”的什么问题"></a>3.1 这是“短视频观看时长”的什么问题</h3><p>这是<strong>短视频推荐的 pointwise 用户–视频观看时长与兴趣排序问题</strong>。模型面对一条候选视频，需要完成两个相关任务：</p>
+<ol>
+<li>预测用户实际会观看多久；</li>
+<li>估计去除视频长度影响后的兴趣，用于候选排序。</li>
+</ol>
+<p>它不是“用户今天会在 App 里总共停留多久”，也不是直接优化 Session 总时长。线上实验的 MWT 是推荐系统最终关注的聚合指标，但训练对象仍是单条曝光记录。</p>
+<h3 id="3-2-Duration-bias-的两层含义"><a href="#3-2-Duration-bias-的两层含义" class="headerlink" title="3.2 Duration bias 的两层含义"></a>3.2 Duration bias 的两层含义</h3><p><strong>第一层：尺度偏差。</strong> 长视频的绝对观看时长天然更大，因此直接回归 watch time 可能偏爱长视频。</p>
+<p><strong>第二层：截断偏差。</strong> 对于完播记录，观测时长被卡在 $d_v$，用户潜在愿意继续观看的时长不可见。论文真正推进的是第二层。</p>
+<p>已有方法主要处理第一层：</p>
+<ul>
+<li><strong>PCR</strong>：$w&#x2F;d$，把观看时长变成完播比例；</li>
+<li><strong>WTG &#x2F; D2Q</strong>：按 duration 分桶或分位数校正，使不同视频长度下的标签可比较；</li>
+<li><strong>D2Co</strong>：进一步处理观看时长中的 bias 与 noise；</li>
+<li><strong>VR</strong>：直接回归原始 watch time；</li>
+<li><strong>WLR &#x2F; NDT</strong>：通过加权或分布建模利用观看时长。</li>
+</ul>
+<p>这些方法即便把不同 duration 的尺度拉齐，也没有自然表达“完播只是下界”。</p>
+<h3 id="3-3-CWT-是否真的存在"><a href="#3-3-CWT-是否真的存在" class="headerlink" title="3.3 CWT 是否真的存在"></a>3.3 CWT 是否真的存在</h3><p>论文用两类现象做间接支撑：</p>
+<ol>
+<li><strong>重复播放</strong>：短视频更容易出现观看时长超过视频时长，且短视频的重复播放比例和重复程度更高。作者认为这说明用户的观看需求可能超过单次视频长度。</li>
+<li><strong>双峰分布</strong>：固定视频长度（如 30 秒）后，观看时长常在接近 0 和接近完播处形成两个峰。作者用潜在 CWT 分布被 $0$ 和 $d_v$ 截断来解释两端堆积。</li>
+</ol>
+<p>我的判断：这些现象支持“观测时长受边界机制影响”，但不能证明 CWT 是唯一解释。自动连播、拖动进度条、网络卡顿、内容高潮位置、平台的完播计数口径等也会造成相似分布。</p>
+<hr>
+<h2 id="4-方法总览与结构图"><a href="#4-方法总览与结构图" class="headerlink" title="4. 方法总览与结构图"></a>4. 方法总览与结构图</h2><h3 id="4-1-整套方法"><a href="#4-1-整套方法" class="headerlink" title="4.1 整套方法"></a>4.1 整套方法</h3><p>CWM 把训练和推理分成同一套潜变量链路：</p>
+<ol>
+<li>推荐模型 $f_\theta(x_{u,v})$ 输出一个高斯潜空间中的兴趣位置；</li>
+<li>通过标准高斯 CDF $\Phi$ 转成 $(0,1)$ 内的兴趣概率；</li>
+<li>用 cost-based transform 把兴趣映射为潜在 CWT；</li>
+<li>用视频长度 $d_v$ 对 CWT 截断，得到实际观看时长预测；</li>
+<li>训练时根据是否完播，分别使用精确点观测或右删失尾概率。</li>
+</ol>
+<h3 id="4-2-方法结构图"><a href="#4-2-方法结构图" class="headerlink" title="4.2 方法结构图"></a>4.2 方法结构图</h3><p><img src="/img/papers/cwm/figure-7.png" alt="论文原图 Figure 7：CWM 的训练与推理计算流程"></p>
+<p><em>论文原图 Figure 7：CWM 的计算流程。来源：<a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2406.07932">Zhao et al., KDD 2024</a>。</em></p>
+<h3 id="4-3-三个关键假设"><a href="#4-3-三个关键假设" class="headerlink" title="4.3 三个关键假设"></a>4.3 三个关键假设</h3><ol>
+<li><strong>边际收益递减</strong>：继续观看每一秒带来的新增满足逐渐下降。</li>
+<li><strong>边际成本恒定</strong>：在单条视频播放期间，用户每多看一秒的时间、注意力和机会成本近似不变。</li>
+<li><strong>理性停止</strong>：用户在边际收益等于边际成本、累计效用最大时主动停止。</li>
+</ol>
+<p>这三个假设让兴趣与“愿意观看多久”之间建立单调关系，但它们是行为建模假设，不是由数据必然推出的事实。</p>
+<hr>
+<h2 id="5-公式是怎么来的"><a href="#5-公式是怎么来的" class="headerlink" title="5. 公式是怎么来的"></a>5. 公式是怎么来的</h2><h3 id="5-1-从效用最大化得到停止时间"><a href="#5-1-从效用最大化得到停止时间" class="headerlink" title="5.1 从效用最大化得到停止时间"></a>5.1 从效用最大化得到停止时间</h3><p>论文把累计观看收益和累计观看成本写成：</p>
+<div class="math-display">$$ F_{\text{reward}}(w^c)=\omega(r)\log(w^c+1), $$</div>
+
+<div class="math-display">$$ F_{\text{cost}}(w^c)=c\,w^c. $$</div>
+
+<p>其中：</p>
+<ul>
+<li>$r\in(0,1)$ 是兴趣；</li>
+<li>$\omega(r)$ 是由兴趣决定的初始边际收益；</li>
+<li>$c&gt;0$ 是每秒观看成本；</li>
+<li>$\log(w^c+1)$ 用于表达边际收益递减；</li>
+<li>线性成本用于表达恒定边际成本。</li>
+</ul>
+<p>用户的累计效用为：</p>
+<div class="math-display">$$ U(w^c)=F_{\text{reward}}(w^c)-F_{\text{cost}}(w^c). $$</div>
+
+<p>对 $w^c$ 求导：</p>
+<div class="math-display">$$ \frac{\partial U}{\partial w^c} =\frac{\omega(r)}{w^c+1}-c. $$</div>
+
+<p>令导数为 0，即边际收益等于边际成本：</p>
+<div class="math-display">$$ \frac{\omega(r)}{w^c+1}=c, $$</div>
+
+<p>得到最大效用对应的停止时间：</p>
+<div class="math-display">$$ w^c=\frac{\omega(r)}{c}-1. $$</div>
+
+<p>由于二阶导数为：</p>
+<div class="math-display">$$ \frac{\partial^2 U}{\partial (w^c)^2} =-\frac{\omega(r)}{(w^c+1)^2}&lt;0, $$</div>
+
+<p>该驻点确实是最大值。</p>
+<h3 id="5-2-为什么选择-omega-r-1-log-r"><a href="#5-2-为什么选择-omega-r-1-log-r" class="headerlink" title="5.2 为什么选择 $\omega(r)&#x3D;1&#x2F;(-\log r)$"></a>5.2 为什么选择 $\omega(r)&#x3D;1&#x2F;(-\log r)$</h3><p>作者要求 $\omega(r)$ 满足：</p>
+<ol>
+<li>随兴趣单调增加；</li>
+<li>当 $r\to0$ 时，$\omega(r)\to0$；</li>
+<li>当 $r\to1$ 时，$\omega(r)\to+\infty$。</li>
+</ol>
+<p>于是选取：</p>
+<div class="math-display">$$ \omega(r)=\frac{1}{-\log r}. $$</div>
+
+<p>代入停止时间，得到兴趣到 CWT 的变换（Eq. 2）：</p>
+<div class="math-display">$$ w^c=g(r;c)=\frac{1}{-c\log r}-1. $$</div>
+
+<p>反解得到 CWT 到兴趣的变换（Eq. 3）：</p>
+<div class="math-display">$$ r=g^{-1}(w^c;c) =\exp\left(\frac{1}{-c(w^c+1)}\right). $$</div>
+
+<p><strong>重要判断</strong>：$\omega(r)&#x3D;1&#x2F;(-\log r)$ 并不是从经济学唯一推导出来的，而是满足单调性和边界条件的一种方便选择。其他满足这些条件的函数也可能成立。因此，论文的“经济学推导”更准确地说是：先给出效用形式和约束，再选一个解析方便的参数化。</p>
+<h3 id="5-3-参数-c-的含义"><a href="#5-3-参数-c-的含义" class="headerlink" title="5.3 参数 $c$ 的含义"></a>5.3 参数 $c$ 的含义</h3><p>$c$ 越大，用户每秒观看成本越高；在相同兴趣 $r$ 下，预测 CWT 越短：</p>
+<div class="math-display">$$ w^c=\frac{1}{-c\log r}-1. $$</div>
+
+<p>论文把 $c$ 作为数据集级超参数，而不是用户级、场景级或时刻级变量。这简化了模型，但也意味着它无法表达“同一个人通勤时和睡前的时间成本不同”这类异质性。</p>
+<hr>
+<h2 id="6-Counterfactual-Likelihood-Loss-推导"><a href="#6-Counterfactual-Likelihood-Loss-推导" class="headerlink" title="6. Counterfactual Likelihood &#x2F; Loss 推导"></a>6. Counterfactual Likelihood &#x2F; Loss 推导</h2><h3 id="6-1-为什么普通-MSE-不够"><a href="#6-1-为什么普通-MSE-不够" class="headerlink" title="6.1 为什么普通 MSE 不够"></a>6.1 为什么普通 MSE 不够</h3><p>如果对所有样本直接做：</p>
+<div class="math-display">$$ \left(\hat w^c-w\right)^2, $$</div>
+
+<p>就把完播样本 $w&#x3D;d$ 当成“真实 CWT 恰好等于 $d$”。但正确的信息只是：</p>
+<div class="math-display">$$ w^c\ge d. $$</div>
+
+<p>因此完播样本不应该提供一个点标签，而应该提供一个“超过阈值”的概率事件。</p>
+<h3 id="6-2-CWT-空间中的似然"><a href="#6-2-CWT-空间中的似然" class="headerlink" title="6.2 CWT 空间中的似然"></a>6.2 CWT 空间中的似然</h3><p>对未完播样本：</p>
+<div class="math-display">$$ P(W^c=w_{u,v}\mid x_{u,v}). $$</div>
+
+<p>对完播样本：</p>
+<div class="math-display">$$ P(W^c\ge d_v\mid x_{u,v}). $$</div>
+
+<p>把所有样本相乘，得到删失数据似然（Eq. 4 的核心）：</p>
+<div class="math-display">$$ \mathcal L =\prod_{w_{u,v}&lt;d_v}P(W^c=w_{u,v}\mid x_{u,v}) \prod_{w_{u,v}=d_v}P(W^c\ge d_v\mid x_{u,v}). $$</div>
+
+<p>严格地说，连续变量“恰好等于某值”的概率为 0，实际写法应理解成概率密度。论文后续也使用高斯密度 $\phi$ 参数化。</p>
+<h3 id="6-3-从-CWT-空间变到兴趣潜空间"><a href="#6-3-从-CWT-空间变到兴趣潜空间" class="headerlink" title="6.3 从 CWT 空间变到兴趣潜空间"></a>6.3 从 CWT 空间变到兴趣潜空间</h3><p>先用：</p>
+<div class="math-display">$$ g^{-1}(w;c)=\exp\left(\frac{1}{-c(w+1)}\right) $$</div>
+
+<p>把 watch time 映射到 $(0,1)$ 内的兴趣概率，再用 probit 变换：</p>
+<div class="math-display">$$ g'(w;c)=\Phi^{-1}(g^{-1}(w;c)) $$</div>
+
+<p>映射到实数高斯空间。</p>
+<p>令模型输出 $f_\theta(x_{u,v})$ 表示该高斯潜变量的均值，标准差为超参数 $\sigma$。于是：</p>
+<ul>
+<li>未完播样本使用高斯密度；</li>
+<li>完播样本使用高斯右尾概率。</li>
+</ul>
+<p>完整似然为：</p>
+<div class="math-display">$$ \mathcal L_c= \prod_{w_{u,v}&lt;d_v} \phi\left( \frac{g'(w_{u,v};c)-f_\theta(x_{u,v})}{\sigma} \right) \prod_{w_{u,v}=d_v} \left[ 1-\Phi\left( \frac{g'(d_v;c)-f_\theta(x_{u,v})}{\sigma} \right) \right]. $$</div>
+
+<p>利用 $1-\Phi(a)&#x3D;\Phi(-a)$，取对数并省略与参数无关的常数，得到论文 Eq. 7：</p>
+<div class="math-display">$$ \log \mathcal L_c = \sum_{w_{u,v}&lt;d_v} -\frac{ \left(g'(w_{u,v};c)-f_\theta(x_{u,v})\right)^2 }{2\sigma^2} + \sum_{w_{u,v}=d_v} \log\Phi\left( \frac{f_\theta(x_{u,v})-g'(d_v;c)}{\sigma} \right). $$</div>
+
+<p>训练时最大化它，或等价地最小化负对数似然：</p>
+<div class="math-display">$$ \mathcal L_{\text{train}}=-\log\mathcal L_c. $$</div>
+
+<h3 id="6-4-两项-Loss-的直觉"><a href="#6-4-两项-Loss-的直觉" class="headerlink" title="6.4 两项 Loss 的直觉"></a>6.4 两项 Loss 的直觉</h3><p><strong>未完播项</strong>：</p>
+<div class="math-display">$$ \frac{(g'(w;c)-f_\theta(x))^2}{2\sigma^2} $$</div>
+
+<p>本质是高斯潜空间中的 MSE，因为用户主动停下时，观测时长被视为 CWT 的精确值。</p>
+<p><strong>完播项</strong>：</p>
+<div class="math-display">$$ -\log\Phi\left(\frac{f_\theta(x)-g'(d;c)}{\sigma}\right) $$</div>
+
+<p>鼓励模型把潜在兴趣放在“完整看完该长度所需的兴趣阈值”之上。它不会告诉模型真实 CWT 到底是 40 秒、100 秒还是更长，只要求超过下界。</p>
+<h3 id="6-5-sigma-的作用"><a href="#6-5-sigma-的作用" class="headerlink" title="6.5 $\sigma$ 的作用"></a>6.5 $\sigma$ 的作用</h3><p>$\sigma$ 控制兴趣潜变量的离散程度：</p>
+<ul>
+<li>较小 $\sigma$：阈值更硬，模型对误差更敏感；</li>
+<li>较大 $\sigma$：删失边界更平滑，允许更大不确定性。</li>
+</ul>
+<p>附录的敏感性实验表明，watch time prediction 和 relevance ranking 的最优 $c,\sigma$ 区域不完全相同，说明两个目标未必能用同一组超参数同时达到最佳。</p>
+<hr>
+<h2 id="7-推理流程"><a href="#7-推理流程" class="headerlink" title="7. 推理流程"></a>7. 推理流程</h2><p>给定用户–视频特征 $x_{u,v}$ 和候选视频长度 $d_v$：</p>
+<h3 id="7-1-预测兴趣"><a href="#7-1-预测兴趣" class="headerlink" title="7.1 预测兴趣"></a>7.1 预测兴趣</h3><div class="math-display">$$ \hat r_{u,v}=\Phi(f_{\theta^*}(x_{u,v})). $$</div>
+
+<p>$f_{\theta^*}$ 输出实数潜变量，$\Phi$ 将其变成 $(0,1)$ 内的兴趣分数。该分数可直接用于 relevance ranking。</p>
+<h3 id="7-2-从兴趣恢复-CWT"><a href="#7-2-从兴趣恢复-CWT" class="headerlink" title="7.2 从兴趣恢复 CWT"></a>7.2 从兴趣恢复 CWT</h3><div class="math-display">$$ \hat w^c_{u,v} =\frac{1}{-c\log \hat r_{u,v}}-1. $$</div>
+
+<h3 id="7-3-根据视频长度得到实际观看时长"><a href="#7-3-根据视频长度得到实际观看时长" class="headerlink" title="7.3 根据视频长度得到实际观看时长"></a>7.3 根据视频长度得到实际观看时长</h3><div class="math-display">$$ \hat w_{u,v} =\operatorname{clip}\left( \hat w^c_{u,v},0,d_v \right). $$</div>
+
+<p>也就是：模型先估计“如果视频足够长会看多久”，再让现实视频长度截断这个潜在需求。</p>
+<h3 id="7-4-工程含义"><a href="#7-4-工程含义" class="headerlink" title="7.4 工程含义"></a>7.4 工程含义</h3><p>CWM 不要求线上执行复杂采样或反事实模拟。与原 backbone 相比，主要新增的是几个标量变换：高斯 CDF、对数和 clip。真正的改造集中在训练标签与 Loss，线上额外计算量较小。</p>
+<hr>
+<h2 id="8-数据集与实验设置"><a href="#8-数据集与实验设置" class="headerlink" title="8. 数据集与实验设置"></a>8. 数据集与实验设置</h2><h3 id="8-1-数据集来自哪里"><a href="#8-1-数据集来自哪里" class="headerlink" title="8.1 数据集来自哪里"></a>8.1 数据集来自哪里</h3><table>
+<thead>
+<tr>
+<th>数据集</th>
+<th>来源</th>
+<th align="right">用户数</th>
+<th align="right">视频数</th>
+<th align="right">交互数</th>
+<th align="right">平均完播比例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>KuaiRand</td>
+<td>快手公开数据集，论文使用 KuaiRand-pure 子集</td>
+<td align="right">26,988</td>
+<td align="right">6,598</td>
+<td align="right">1,266,560</td>
+<td align="right">17.5%</td>
+</tr>
+<tr>
+<td>WeChat</td>
+<td>2021 微信大数据挑战赛的微信视频号日志</td>
+<td align="right">20,000</td>
+<td align="right">96,418</td>
+<td align="right">7,310,108</td>
+<td align="right">45.5%</td>
+</tr>
+<tr>
+<td>Product</td>
+<td>作者所在商业视频平台的内部日志，平台名称未披露</td>
+<td align="right">2,000,000</td>
+<td align="right">1,011,007</td>
+<td align="right">36,366,437</td>
+<td align="right">32.8%</td>
+</tr>
+</tbody></table>
+<p>需要特别注意：<strong>只有 KuaiRand 来自快手</strong>；WeChat 来自微信视频号；Product 是未公开平台，不能根据作者机构直接认定为快手或华为某个具体产品。</p>
+<h3 id="8-2-数据过滤与切分"><a href="#8-2-数据过滤与切分" class="headerlink" title="8.2 数据过滤与切分"></a>8.2 数据过滤与切分</h3><p><strong>WeChat</strong></p>
+<ul>
+<li>日志覆盖两周；</li>
+<li>前 10 天训练、中间 2 天验证、最后 2 天测试；</li>
+<li>原数据中 60 秒视频占比异常高（17.3%），实验剔除了所有 60 秒视频；</li>
+<li>最终 duration 范围为 5–59 秒。</li>
+</ul>
+<p><strong>KuaiRand</strong></p>
+<ul>
+<li>使用 KuaiRand-pure；</li>
+<li>只保留时长不超过 400 秒的视频；</li>
+<li>前 14 天训练、中间 7 天验证、最后 10 天测试。</li>
+</ul>
+<p><strong>Product</strong></p>
+<ul>
+<li>日志时间为 2023-06-19 至 2023-06-25；</li>
+<li>因数据不平衡，仅保留 42 秒以下的记录；</li>
+<li>最后两小时日志作为测试；</li>
+<li>使用预训练 ID embedding 和 side information。</li>
+</ul>
+<p>这些过滤会影响外推范围：论文结果更能说明“几十秒到数分钟的 feed 视频”，不能直接推广到长视频、影视剧或直播。</p>
+<h3 id="8-3-任务与指标"><a href="#8-3-任务与指标" class="headerlink" title="8.3 任务与指标"></a>8.3 任务与指标</h3><p><strong>观看时长预测</strong></p>
+<ul>
+<li>Ground truth：实际观看时长 $w_{u,v}$；</li>
+<li>指标：MAE（越低越好）、XAUC（样本对的预测顺序与真实观看时长顺序一致的比例，越高越好）。</li>
+</ul>
+<p><strong>兴趣排序</strong></p>
+<ul>
+<li>指标：AUC、nDCG@3；</li>
+<li>由于真实兴趣不可观测，论文用观看时长阈值构造二值兴趣标签：</li>
+</ul>
+<div class="math-display">$$ r_{u,v}= \begin{cases} 1,&amp; (d_v\le w_{0.7}\land w_{u,v}=d_v)\\ &amp;\quad\lor(d_v&gt;w_{0.7}\land w_{u,v}&gt;w_{0.7}),\\ 0,&amp;\text{otherwise}, \end{cases} $$</div>
+
+<p>其中 $w_{0.7}$ 是观看时长的 70% 分位数。</p>
+<p>这一定义试图表达：短视频完播或长视频看过统一时长阈值，都算有兴趣。但它仍然是人工规则，不是真实兴趣；这也是实验最需要警惕的地方。</p>
+<h3 id="8-4-Baseline-与-Backbone"><a href="#8-4-Baseline-与-Backbone" class="headerlink" title="8.4 Baseline 与 Backbone"></a>8.4 Baseline 与 Backbone</h3><ul>
+<li>Baseline：VR、PCR、WLR、D2Q、WTG、NDT、D2Co；</li>
+<li>更多 SOTA：VLDRec、DCR、CVRDD；</li>
+<li>Backbone：FM、DCN、AutoInt，分别代表内积、外积和 attention 型特征交互；</li>
+<li>Oracle：直接用 Eq. 8 的二值兴趣标签训练，只用于 relevance ranking，表示在该评估口径下的上界参考。</li>
+</ul>
+<p>统一训练设置包括 Adam、初始学习率 $5\times10^{-4}$、batch size 512、embedding 维度 10、隐藏层 64、dropout 0.2。CWM 的 $(c,\sigma)$ 分别为：</p>
+<ul>
+<li>KuaiRand：$(1&#x2F;40,2)$；</li>
+<li>WeChat：$(1&#x2F;40,20)$；</li>
+<li>Product：$(1&#x2F;5,5)$。</li>
+</ul>
+<hr>
+<h2 id="9-实验结果"><a href="#9-实验结果" class="headerlink" title="9. 实验结果"></a>9. 实验结果</h2><h3 id="9-1-观看时长预测（Table-2）"><a href="#9-1-观看时长预测（Table-2）" class="headerlink" title="9.1 观看时长预测（Table 2）"></a>9.1 观看时长预测（Table 2）</h3><p>下表列出 CWM 在三种 backbone 上的结果：</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th align="right">FM MAE &#x2F; XAUC</th>
+<th align="right">DCN MAE &#x2F; XAUC</th>
+<th align="right">AutoInt MAE &#x2F; XAUC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>KuaiRand</td>
+<td align="right"><strong>17.738 &#x2F; 0.714</strong></td>
+<td align="right"><strong>17.420 &#x2F; 0.715</strong></td>
+<td align="right"><strong>17.462 &#x2F; 0.713</strong></td>
+</tr>
+<tr>
+<td>WeChat</td>
+<td align="right"><strong>8.001 &#x2F; 0.713</strong></td>
+<td align="right"><strong>7.902 &#x2F; 0.717</strong></td>
+<td align="right"><strong>7.969 &#x2F; 0.714</strong></td>
+</tr>
+<tr>
+<td>Product</td>
+<td align="right"><strong>6.785 &#x2F; 0.833</strong></td>
+<td align="right"><strong>6.648 &#x2F; 0.841</strong></td>
+<td align="right"><strong>6.591 &#x2F; 0.835</strong></td>
+</tr>
+</tbody></table>
+<p>主要结论：</p>
+<ul>
+<li>CWM 在所有数据集和 backbone 上都取得最低 MAE；</li>
+<li>XAUC 基本领先，但不是每一格都第一；例如 WeChat + DCN 上 D2Q 的 XAUC 为 0.721，高于 CWM 的 0.717；</li>
+<li>WeChat 完播率最高，传统 duration debiasing 方法有时甚至弱于直接回归 VR，而 CWM 仍保持较稳定表现。这与论文“删失越严重，显式处理完播下界越重要”的动机一致。</li>
+</ul>
+<h3 id="9-2-兴趣排序（Table-3）"><a href="#9-2-兴趣排序（Table-3）" class="headerlink" title="9.2 兴趣排序（Table 3）"></a>9.2 兴趣排序（Table 3）</h3><table>
+<thead>
+<tr>
+<th>数据集</th>
+<th align="right">FM AUC &#x2F; nDCG@3</th>
+<th align="right">DCN AUC &#x2F; nDCG@3</th>
+<th align="right">AutoInt AUC &#x2F; nDCG@3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>KuaiRand</td>
+<td align="right"><strong>0.735 &#x2F; 0.486</strong></td>
+<td align="right"><strong>0.735 &#x2F; 0.484</strong></td>
+<td align="right"><strong>0.734 &#x2F; 0.484</strong></td>
+</tr>
+<tr>
+<td>WeChat</td>
+<td align="right"><strong>0.703 &#x2F; 0.581</strong></td>
+<td align="right"><strong>0.707 &#x2F; 0.584</strong></td>
+<td align="right"><strong>0.704 &#x2F; 0.583</strong></td>
+</tr>
+<tr>
+<td>Product</td>
+<td align="right"><strong>0.660 &#x2F; 0.582</strong></td>
+<td align="right"><strong>0.663 &#x2F; 0.591</strong></td>
+<td align="right"><strong>0.663 &#x2F; 0.585</strong></td>
+</tr>
+</tbody></table>
+<p>CWM 通常是非 Oracle 方法中最强，并接近直接用评估兴趣标签训练的 Oracle。例如 FM 上：</p>
+<ul>
+<li>KuaiRand：Oracle AUC 0.738，CWM 0.735；</li>
+<li>WeChat：Oracle 0.711，CWM 0.703；</li>
+<li>Product：Oracle 0.669，CWM 0.660。</li>
+</ul>
+<p>但这里的“接近 Oracle”必须结合 Eq. 8 的人工兴趣标签理解；它不是接近不可观测的真实兴趣上界，而是接近“按论文规则构造的标签”的监督上界。</p>
+<h3 id="9-3-与更多-SOTA-的比较（Table-4）"><a href="#9-3-与更多-SOTA-的比较（Table-4）" class="headerlink" title="9.3 与更多 SOTA 的比较（Table 4）"></a>9.3 与更多 SOTA 的比较（Table 4）</h3><p>CWM 相比 VLDRec、DCR、CVRDD，在 KuaiRand、WeChat、Product 以及三种 backbone 上的 AUC &#x2F; nDCG@3 总体持续领先。例如 FM：</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th align="right">最强额外 baseline AUC</th>
+<th align="right">CWM AUC</th>
+<th align="right">Oracle AUC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>KuaiRand</td>
+<td align="right">DCR 0.695</td>
+<td align="right"><strong>0.735</strong></td>
+<td align="right">0.738</td>
+</tr>
+<tr>
+<td>WeChat</td>
+<td align="right">CVRDD 0.662</td>
+<td align="right"><strong>0.703</strong></td>
+<td align="right">0.711</td>
+</tr>
+<tr>
+<td>Product</td>
+<td align="right">DCR 0.639</td>
+<td align="right"><strong>0.660</strong></td>
+<td align="right">0.669</td>
+</tr>
+</tbody></table>
+<p>这说明收益不只是来自“与较老的标签校正方法比较”，但公平性仍依赖论文对各 baseline 的实现和调参。</p>
+<h3 id="9-4-不同时长分桶（Fig-8）"><a href="#9-4-不同时长分桶（Fig-8）" class="headerlink" title="9.4 不同时长分桶（Fig. 8）"></a>9.4 不同时长分桶（Fig. 8）</h3><p>作者把 KuaiRand 按 duration 划分为 10 个区间，并报告各方法相对 VR 的 XAUC &#x2F; AUC 提升。</p>
+<ul>
+<li>多数旧 debiasing 方法在短视频区间有收益；</li>
+<li>随 duration 变长，一些方法的相对收益下降甚至转负；</li>
+<li>CWM 在不同 duration 区间更稳定，长视频区间仍保持更好的相对表现。</li>
+</ul>
+<p>作者的解释是：传统方法把短视频完播映射成过高兴趣，导致模型相对低估长视频所对应的兴趣和观看时长；CWM 使用删失建模后，不会把短视频的完播点锁死为同一个精确标签。</p>
+<h3 id="9-5-消融实验（Fig-9）"><a href="#9-5-消融实验（Fig-9）" class="headerlink" title="9.5 消融实验（Fig. 9）"></a>9.5 消融实验（Fig. 9）</h3><p>论文构造两个变体：</p>
+<ul>
+<li><strong>CWM-C</strong>：去掉 cost-based transform，直接把原始 watch time 放入 counterfactual likelihood；</li>
+<li><strong>CWM-L</strong>：保留 transform，但把 counterfactual likelihood 换成普通 MSE。</li>
+</ul>
+<p>结果呈现出有意义的差异：</p>
+<ul>
+<li>KuaiRand 完播比例仅 17.5%，删失较轻；CWM-L 与完整 CWM 接近，而去掉 transform 的 CWM-C 下降明显。说明此时“怎样把时长转成兴趣”更关键。</li>
+<li>WeChat 完播比例 45.5%，删失更重；CWM-C 与完整 CWM 接近，而去掉删失似然的 CWM-L 明显下降。说明此时“怎样处理完播下界”更关键。</li>
+</ul>
+<p>这个消融与论文机制叙事较一致，是较有说服力的一组证据。</p>
+<h3 id="9-6-附录分析"><a href="#9-6-附录分析" class="headerlink" title="9.6 附录分析"></a>9.6 附录分析</h3><ol>
+<li><strong>兴趣标签的 duration unbiasedness（Fig. 10）</strong>：作者检查不同 duration 下正兴趣标签比例，以及 $r&#x3D;1$ 时显式正反馈比例，认为 Eq. 8 大致满足跨时长一致性。该分析能缓解疑虑，但不能彻底消除人工标签的循环论证问题。</li>
+<li><strong>参数敏感性（Fig. 11）</strong>：watch time prediction 在 KuaiRand 上较优区域约为 $\sigma\in(1,2)$、$c\in(1&#x2F;40,1&#x2F;20)$；ranking 的较优区域约为 $\sigma\in(2,5)$、$c\in(1&#x2F;80,1&#x2F;60)$。</li>
+<li><strong>分布拟合（Fig. 12）</strong>：PCR 倾向于把预测分布过度平坦化，并难以恢复固定 30 秒视频的双峰分布；CWM 更接近真实分布。</li>
+</ol>
+<h3 id="9-7-线上-A-B（Table-5）"><a href="#9-7-线上-A-B（Table-5）" class="headerlink" title="9.7 线上 A&#x2F;B（Table 5）"></a>9.7 线上 A&#x2F;B（Table 5）</h3><p>作者在一个日活数千万的商业短视频系统中进行一周 A&#x2F;B：</p>
+<ul>
+<li>Product baseline 与 CWM 使用相同匿名日志增量训练；</li>
+<li>两组各占 5% 随机流量；</li>
+<li>CWM 相对 baseline：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th align="right">相对提升</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mean Watch Time（MWT）</td>
+<td align="right"><strong>+2.9%</strong></td>
+</tr>
+<tr>
+<td>Valid Viewing Volume（VV）</td>
+<td align="right"><strong>+2.5%</strong></td>
+</tr>
+<tr>
+<td>Click-Through Rate（CTR）</td>
+<td align="right"><strong>+0.3%</strong></td>
+</tr>
+</tbody></table>
+<p>这是论文最有工业说服力的证据。不过实验仅一周，且没有报告负反馈、满意度、长期留存、内容多样性和创作者生态，因此只能确认短期消费指标提升。</p>
+<hr>
+<h2 id="10-对工业界的启发"><a href="#10-对工业界的启发" class="headerlink" title="10. 对工业界的启发"></a>10. 对工业界的启发</h2><h3 id="10-1-最重要的启发：先建模日志如何被观测"><a href="#10-1-最重要的启发：先建模日志如何被观测" class="headerlink" title="10.1 最重要的启发：先建模日志如何被观测"></a>10.1 最重要的启发：先建模日志如何被观测</h3><p>产品机制会决定标签可见到什么。完播不是“兴趣恰好等于视频时长”，而是“兴趣对应的潜在时长至少达到视频时长”。工业推荐中，很多问题首先是观测模型问题，而不是 backbone 容量问题。</p>
+<p>类似结构还包括：</p>
+<ul>
+<li>直播停留被直播结束时间截断；</li>
+<li>音频收听被节目长度截断；</li>
+<li>文章阅读被页面关闭或内容长度截断；</li>
+<li>广告播放被广告素材长度截断；</li>
+<li>搜索结果 dwell time 被下一次操作或 Session 结束截断。</li>
+</ul>
+<h3 id="10-2-完播应作为下界，而不是最高等级的点标签"><a href="#10-2-完播应作为下界，而不是最高等级的点标签" class="headerlink" title="10.2 完播应作为下界，而不是最高等级的点标签"></a>10.2 完播应作为下界，而不是最高等级的点标签</h3><p>最小工程改造不是重建整个排序系统，而是：</p>
+<ul>
+<li>未完播样本继续做点回归；</li>
+<li>完播样本使用 survival &#x2F; Tobit &#x2F; censored regression 风格的尾概率 Loss；</li>
+<li>排序输出与时长输出共享一个潜在兴趣空间。</li>
+</ul>
+<p>这类目标层改造通常能接到现有 FM、DCN、DeepFM、Transformer 或多任务排序 backbone 上。</p>
+<h3 id="10-3-上线前先做标签审计"><a href="#10-3-上线前先做标签审计" class="headerlink" title="10.3 上线前先做标签审计"></a>10.3 上线前先做标签审计</h3><p>建议按 duration 分桶检查：</p>
+<ol>
+<li>完播率与 $w&#x3D;d$ 的点质量；</li>
+<li>完播样本的点赞、转发、关注、负反馈比例；</li>
+<li>同为完播时，不同 duration 的后续行为差异；</li>
+<li>不同 duration 下 watch time 与显式满意度的一致性；</li>
+<li>$w&gt;d$、重复播放、拖动进度条和后台播放的日志口径；</li>
+<li>退出是否由兴趣不足、内容结束、网络&#x2F;电话打断或 App 切换造成。</li>
+</ol>
+<p>如果大量样本堆积在 $w&#x3D;d$，且完播样本内部仍有明显质量差异，优先考虑删失建模。</p>
+<h3 id="10-4-可以进一步工业化的方向"><a href="#10-4-可以进一步工业化的方向" class="headerlink" title="10.4 可以进一步工业化的方向"></a>10.4 可以进一步工业化的方向</h3><ol>
+<li><strong>个性化成本 $c$</strong>：让 $c&#x3D;c(u,context)$，表达用户、时段、网络、场景和设备差异。</li>
+<li><strong>异方差 $\sigma$</strong>：让 $\sigma&#x3D;\sigma(x)$，对不确定样本给出更宽的分布。</li>
+<li><strong>Competing risks</strong>：把退出原因拆成兴趣不足、外部打断、网络失败、主动跳转等风险。</li>
+<li><strong>多目标联合</strong>：同时预测 CWT、点赞、分享、关注、负反馈和 Session 价值，避免单一放大观看时长。</li>
+<li><strong>校准和长期指标</strong>：关注预测分布校准、长期留存、内容疲劳、多样性与生态健康。</li>
+</ol>
+<h3 id="10-5-最小可行实验（MVP）"><a href="#10-5-最小可行实验（MVP）" class="headerlink" title="10.5 最小可行实验（MVP）"></a>10.5 最小可行实验（MVP）</h3><ol>
+<li>在现有 watch-time 模型上保持 backbone 不变；</li>
+<li>增加 complete-play mask；</li>
+<li>将普通回归 Loss 替换为未完播点损失 + 完播右尾损失；</li>
+<li>先只做离线对照：整体 MAE &#x2F; XAUC、duration 分桶误差、兴趣 AUC、预测分布；</li>
+<li>再做 1%–5% 小流量 A&#x2F;B；</li>
+<li>主指标观察 MWT &#x2F; VV，护栏指标观察 dislike、快速划走、Session 留存、内容多样性和创作者覆盖。</li>
+</ol>
+<hr>
+<h2 id="11-批判性判断与局限"><a href="#11-批判性判断与局限" class="headerlink" title="11. 批判性判断与局限"></a>11. 批判性判断与局限</h2><h3 id="11-1-我愿意相信的结论"><a href="#11-1-我愿意相信的结论" class="headerlink" title="11.1 我愿意相信的结论"></a>11.1 我愿意相信的结论</h3><ul>
+<li>完播记录是被视频长度限制的观测，把它当精确兴趣点标签会丢失信息；</li>
+<li>右删失似然比对完播样本做普通 MSE 更符合数据生成过程；</li>
+<li>这种目标层改造在多个 backbone 和不同完播率数据集上具有稳定收益；</li>
+<li>一周线上实验表明它至少能提升短期消费指标。</li>
+</ul>
+<h3 id="11-2-我暂时不愿意完全相信的结论"><a href="#11-2-我暂时不愿意完全相信的结论" class="headerlink" title="11.2 我暂时不愿意完全相信的结论"></a>11.2 我暂时不愿意完全相信的结论</h3><ul>
+<li>CWT 与视频长度完全独立。真实内容的叙事结构、信息密度和时长往往共同决定用户兴趣，duration 不一定只是外部截断器。</li>
+<li>经济学效用形式是唯一正确的用户观看模型。$\log$ 收益、线性成本和 $1&#x2F;(-\log r)$ 都是可解释的参数化选择，但不是唯一推导。</li>
+<li>relevance ranking 的提升等同于真实兴趣提升。其评估标签仍由 watch time 阈值构造，存在一定同源性。</li>
+<li>线上 MWT 提升等同于长期用户满意度提升。论文缺少长期和生态护栏指标。</li>
+</ul>
+<h3 id="11-3-关键假设可能失效的场景"><a href="#11-3-关键假设可能失效的场景" class="headerlink" title="11.3 关键假设可能失效的场景"></a>11.3 关键假设可能失效的场景</h3><ol>
+<li><strong>非兴趣原因退出</strong>：电话、网络、切换 App、被打断；此时 $w&lt;d$ 也不等于真实 CWT。</li>
+<li><strong>收益非单调递减</strong>：剧情、音乐或教学内容可能在后半段出现高潮，边际收益可能上升。</li>
+<li><strong>成本并非常数</strong>：用户耐心、网络状态、场景和时间压力会在观看过程中变化。</li>
+<li><strong>被动播放</strong>：后台播放、自动连播或用户离屏会让 watch time 高但兴趣低。</li>
+<li><strong>重复播放</strong>：论文用 $w&gt;d$ 支持 CWT 存在，但主公式 $w&#x3D;\min(w^c,d)$ 与最终 clip 都限制 $w\le d$。这说明重复播放证据与主建模口径之间存在边界不一致，复现时必须确认日志预处理方式。</li>
+<li><strong>内容长度内生</strong>：创作者会根据内容类型和预期受众选择视频长度，duration 与内容质量、题材和人群并非独立。</li>
+</ol>
+<h3 id="11-4-实验上的主要疑点"><a href="#11-4-实验上的主要疑点" class="headerlink" title="11.4 实验上的主要疑点"></a>11.4 实验上的主要疑点</h3><ol>
+<li><strong>兴趣标签循环性</strong>：Eq. 8 仍然用观看时长构造 ranking ground truth，可能天然偏爱与 CWT 叙事一致的方法。</li>
+<li><strong>过滤影响外推</strong>：WeChat 剔除 60 秒视频，Product 只保留 42 秒以下，结果不能直接推广到长内容。</li>
+<li><strong>线上信息不足</strong>：没有置信区间、显著性、用户数、留存与负反馈。</li>
+<li><strong>全局超参数</strong>：$c$ 和 $\sigma$ 是数据集级常数，真实工业行为可能需要更强异质性。</li>
+<li><strong>定理贡献有限</strong>：Theorem 1 本质上证明截断映射在边界处不是一一映射，这是识别性常识；它强化了叙事，但不是深理论突破。</li>
+</ol>
+<h3 id="11-5-更简单的替代解释"><a href="#11-5-更简单的替代解释" class="headerlink" title="11.5 更简单的替代解释"></a>11.5 更简单的替代解释</h3><p>论文把收益归因于 CWT 的正确建模。一个更简单的解释是：完播样本被普通回归严重低估，而 CWM 的尾概率项相当于对完播样本做了自适应“向上推分”。即使不接受完整的经济学解释，只要使用 censored regression &#x2F; Tobit &#x2F; survival Loss，也可能得到大部分收益。</p>
+<p>因此复现时最重要的对照不是再加一个复杂网络，而是：</p>
+<ul>
+<li>直接 watch-time Tobit；</li>
+<li>不含 cost transform 的纯删失回归；</li>
+<li>hinge lower-bound loss；</li>
+<li>分布式 survival head；</li>
+<li>个性化 $c$ 与全局 $c$。</li>
+</ul>
+<hr>
+<h2 id="12-复现建议"><a href="#12-复现建议" class="headerlink" title="12. 复现建议"></a>12. 复现建议</h2><h3 id="12-1-最小复现目标"><a href="#12-1-最小复现目标" class="headerlink" title="12.1 最小复现目标"></a>12.1 最小复现目标</h3><p>优先在 KuaiRand-pure 和 WeChat 上复现：</p>
+<ol>
+<li>PCR &#x2F; VR 与 CWM 的 MAE、XAUC；</li>
+<li>按 duration 分桶的误差和排序指标；</li>
+<li>CWM-C 与 CWM-L 消融；</li>
+<li>完播率高低子集上的相对收益；</li>
+<li>预测 watch-time 分布是否恢复双峰。</li>
+</ol>
+<h3 id="12-2-最难复现的部分"><a href="#12-2-最难复现的部分" class="headerlink" title="12.2 最难复现的部分"></a>12.2 最难复现的部分</h3><ul>
+<li>Product 数据和线上系统不可公开复现；</li>
+<li>重复播放、完播、有效播放等日志口径可能与公开数据实现不同；</li>
+<li>Eq. 8 的 interest label、数据过滤和分位数计算方式会显著影响 ranking 结果；</li>
+<li>论文脚注提到实践中用 Sigmoid 近似 $\Phi$，实现时要核对代码究竟使用 normal CDF 还是 sigmoid 近似。</li>
+</ul>
+<h3 id="12-3-最应该先验证的-Claim"><a href="#12-3-最应该先验证的-Claim" class="headerlink" title="12.3 最应该先验证的 Claim"></a>12.3 最应该先验证的 Claim</h3><p>不要一开始追求完全复刻所有表格。先验证：<strong>CWM 相对普通 MSE 的收益是否随完播比例上升而增大。</strong> 如果这个机制趋势不成立，论文的核心叙事就需要重新审视。</p>
+<hr>
+<h2 id="13-最终评价"><a href="#13-最终评价" class="headerlink" title="13. 最终评价"></a>13. 最终评价</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th align="right">评分</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创新性</td>
+<td align="right">4.0 &#x2F; 5</td>
+<td>创新主要在标签观测机制和训练范式，而非网络结构</td>
+</tr>
+<tr>
+<td>证据强度</td>
+<td align="right">3.8 &#x2F; 5</td>
+<td>三数据集、三 backbone、消融和线上实验较完整；ranking 标签与线上细节仍有缺口</td>
+</tr>
+<tr>
+<td>可复现性</td>
+<td align="right">4.0 &#x2F; 5</td>
+<td>公共数据和代码可用，公式简洁；内部数据与线上实验不可复现</td>
+</tr>
+<tr>
+<td>工业迁移价值</td>
+<td align="right">4.5 &#x2F; 5</td>
+<td>改动集中在目标层，计算成本低，适用于多种受上限截断的行为指标</td>
+</tr>
+</tbody></table>
+<p><strong>最终判断</strong>：值得精读，也值得在完播样本占比较高的短视频推荐场景做离线复现和小流量实验。最值得迁移的不是 $1&#x2F;(-\log r)$ 这一具体函数，而是“把完播解释为右删失下界，并按数据生成机制设计 Loss”的思想。</p>
+<hr>
+<h2 id="14-快速问答"><a href="#14-快速问答" class="headerlink" title="14. 快速问答"></a>14. 快速问答</h2><h3 id="Q1：这里指向的是观看短视频时长的问题吗？"><a href="#Q1：这里指向的是观看短视频时长的问题吗？" class="headerlink" title="Q1：这里指向的是观看短视频时长的问题吗？"></a>Q1：这里指向的是观看短视频时长的问题吗？</h3><p>是。更准确地说，是短视频推荐中单次用户–视频曝光的<strong>观看时长标签偏差</strong>问题，同时服务 watch-time prediction 和 relevance ranking，不是 Session 总时长预测。</p>
+<h3 id="Q2：实验数据集是哪里的？"><a href="#Q2：实验数据集是哪里的？" class="headerlink" title="Q2：实验数据集是哪里的？"></a>Q2：实验数据集是哪里的？</h3><p>两个公开数据集分别来自快手 KuaiRand 和微信视频号 WeChat；第三个 Product 数据集来自作者所在的未披露商业视频平台。线上 A&#x2F;B 也在该商业短视频系统完成。</p>
+<h3 id="Q3：公式为什么这样设计？"><a href="#Q3：公式为什么这样设计？" class="headerlink" title="Q3：公式为什么这样设计？"></a>Q3：公式为什么这样设计？</h3><p>推导链是：边际收益递减 + 每秒成本恒定 + 理性用户在边际收益等于边际成本时停止，得到 CWT；再选一个满足兴趣边界条件的 $\omega(r)$，得到兴趣与 CWT 的可逆变换；最后把完播视为右删失，得到 counterfactual likelihood。</p>
+<h3 id="Q4：对工业界最大的启发是什么？"><a href="#Q4：对工业界最大的启发是什么？" class="headerlink" title="Q4：对工业界最大的启发是什么？"></a>Q4：对工业界最大的启发是什么？</h3><p>不要把日志中的边界值直接当真实偏好。只要产品机制会把真实需求截断，边界样本就应该被当成上界&#x2F;下界信息，而不是普通的精确标签。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://lcEverflow.github.io">Charleslc</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://lceverflow.github.io/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/">https://lceverflow.github.io/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://lcEverflow.github.io" target="_blank">Charles's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F/">推荐系统</a><a class="post-meta__tags" href="/tags/%E8%A7%86%E9%A2%91%E6%8E%A8%E8%8D%90/">视频推荐</a><a class="post-meta__tags" href="/tags/%E8%A7%82%E7%9C%8B%E6%97%B6%E9%95%BF/">观看时长</a><a class="post-meta__tags" href="/tags/Duration-Bias/">Duration Bias</a><a class="post-meta__tags" href="/tags/CWM/">CWM</a></div><div class="post-share"><div class="social-share" data-image="/img/avatar.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/" title="Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation</div></div><div class="info-2"><div class="info-item-1"> 本文由 Obsidian 精读笔记同步；方法与因果结构图均采用论文原图。   一句话总结D2Q 把视频时长视为同时影响历史曝光和观看时长的混杂因素，通过“按时长等频分组 → 把观看秒数转成组内分位数 → 共享模型预测分位数 → 组内逆 CDF 恢复秒数”，抑制历史系统对长视频的额外偏好，同时保留长视频天然具有更大观看时长上限这一合理效应。  0. 论文信息与阅读范围   项目 内容    标题 Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation   中文译名 消除视频推荐观看时长预测...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/" title="Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-04</div><div class="info-item-2">Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation</div></div><div class="info-2"><div class="info-item-1"> 本文由 Obsidian 精读笔记同步；方法与因果结构图均采用论文原图。   一句话总结D2Q 把视频时长视为同时影响历史曝光和观看时长的混杂因素，通过“按时长等频分组 → 把观看秒数转成组内分位数 → 共享模型预测分位数 → 组内逆 CDF 恢复秒数”，抑制历史系统对长视频的额外偏好，同时保留长视频天然具有更大观看时长上限这一合理效应。  0. 论文信息与阅读范围   项目 内容    标题 Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation   中文译名 消除视频推荐观看时长预测...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Charleslc</div><div class="author-info-description">分享一些学习记录&思考过程</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">12</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/lcEverflow"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">分享学习记录 & 思考过程</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0-%E8%AE%BA%E6%96%87%E4%BF%A1%E6%81%AF%E4%B8%8E%E9%98%85%E8%AF%BB%E8%8C%83%E5%9B%B4"><span class="toc-number">1.</span> <span class="toc-text">0. 论文信息与阅读范围</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%80%E9%A1%B5%E7%BB%93%E8%AE%BA"><span class="toc-number">2.</span> <span class="toc-text">1. 一页结论</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%80%BB%E7%BB%93"><span class="toc-number">2.1.</span> <span class="toc-text">1.1 一句话总结</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E8%AE%BA%E6%96%87%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="toc-number">2.2.</span> <span class="toc-text">1.2 论文解决什么问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%A5%E5%89%8D%E7%9A%84%E6%96%B9%E6%B3%95%E4%B8%8D%E5%A4%9F%E5%A5%BD"><span class="toc-number">2.3.</span> <span class="toc-text">1.3 为什么以前的方法不够好</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E7%9C%9F%E6%AD%A3%E7%9A%84%E5%88%9B%E6%96%B0%E7%82%B9"><span class="toc-number">2.4.</span> <span class="toc-text">1.4 真正的创新点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-5-%E6%98%AF%E5%90%A6%E5%80%BC%E5%BE%97%E7%B2%BE%E8%AF%BB%E3%80%81%E5%A4%8D%E7%8E%B0%E4%B8%8E%E8%BF%81%E7%A7%BB"><span class="toc-number">2.5.</span> <span class="toc-text">1.5 是否值得精读、复现与迁移</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%A0%B8%E5%BF%83-Claim-%E4%B8%8E%E8%AF%81%E6%8D%AE%E5%9C%B0%E5%9B%BE"><span class="toc-number">3.</span> <span class="toc-text">2. 核心 Claim 与证据地图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%97%AE%E9%A2%98%E8%83%8C%E6%99%AF%E4%B8%8E%E6%97%A7%E6%96%B9%E6%B3%95%E7%93%B6%E9%A2%88"><span class="toc-number">4.</span> <span class="toc-text">3. 问题背景与旧方法瓶颈</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E8%BF%99%E6%98%AF%E2%80%9C%E7%9F%AD%E8%A7%86%E9%A2%91%E8%A7%82%E7%9C%8B%E6%97%B6%E9%95%BF%E2%80%9D%E7%9A%84%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="toc-number">4.1.</span> <span class="toc-text">3.1 这是“短视频观看时长”的什么问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-Duration-bias-%E7%9A%84%E4%B8%A4%E5%B1%82%E5%90%AB%E4%B9%89"><span class="toc-number">4.2.</span> <span class="toc-text">3.2 Duration bias 的两层含义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-CWT-%E6%98%AF%E5%90%A6%E7%9C%9F%E7%9A%84%E5%AD%98%E5%9C%A8"><span class="toc-number">4.3.</span> <span class="toc-text">3.3 CWT 是否真的存在</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%96%B9%E6%B3%95%E6%80%BB%E8%A7%88%E4%B8%8E%E7%BB%93%E6%9E%84%E5%9B%BE"><span class="toc-number">5.</span> <span class="toc-text">4. 方法总览与结构图</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E6%95%B4%E5%A5%97%E6%96%B9%E6%B3%95"><span class="toc-number">5.1.</span> <span class="toc-text">4.1 整套方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E6%96%B9%E6%B3%95%E7%BB%93%E6%9E%84%E5%9B%BE"><span class="toc-number">5.2.</span> <span class="toc-text">4.2 方法结构图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E4%B8%89%E4%B8%AA%E5%85%B3%E9%94%AE%E5%81%87%E8%AE%BE"><span class="toc-number">5.3.</span> <span class="toc-text">4.3 三个关键假设</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%85%AC%E5%BC%8F%E6%98%AF%E6%80%8E%E4%B9%88%E6%9D%A5%E7%9A%84"><span class="toc-number">6.</span> <span class="toc-text">5. 公式是怎么来的</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%BB%8E%E6%95%88%E7%94%A8%E6%9C%80%E5%A4%A7%E5%8C%96%E5%BE%97%E5%88%B0%E5%81%9C%E6%AD%A2%E6%97%B6%E9%97%B4"><span class="toc-number">6.1.</span> <span class="toc-text">5.1 从效用最大化得到停止时间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89%E6%8B%A9-omega-r-1-log-r"><span class="toc-number">6.2.</span> <span class="toc-text">5.2 为什么选择 $\omega(r)&#x3D;1&#x2F;(-\log r)$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%8F%82%E6%95%B0-c-%E7%9A%84%E5%90%AB%E4%B9%89"><span class="toc-number">6.3.</span> <span class="toc-text">5.3 参数 $c$ 的含义</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Counterfactual-Likelihood-Loss-%E6%8E%A8%E5%AF%BC"><span class="toc-number">7.</span> <span class="toc-text">6. Counterfactual Likelihood &#x2F; Loss 推导</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%99%AE%E9%80%9A-MSE-%E4%B8%8D%E5%A4%9F"><span class="toc-number">7.1.</span> <span class="toc-text">6.1 为什么普通 MSE 不够</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-CWT-%E7%A9%BA%E9%97%B4%E4%B8%AD%E7%9A%84%E4%BC%BC%E7%84%B6"><span class="toc-number">7.2.</span> <span class="toc-text">6.2 CWT 空间中的似然</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E4%BB%8E-CWT-%E7%A9%BA%E9%97%B4%E5%8F%98%E5%88%B0%E5%85%B4%E8%B6%A3%E6%BD%9C%E7%A9%BA%E9%97%B4"><span class="toc-number">7.3.</span> <span class="toc-text">6.3 从 CWT 空间变到兴趣潜空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-4-%E4%B8%A4%E9%A1%B9-Loss-%E7%9A%84%E7%9B%B4%E8%A7%89"><span class="toc-number">7.4.</span> <span class="toc-text">6.4 两项 Loss 的直觉</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-5-sigma-%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="toc-number">7.5.</span> <span class="toc-text">6.5 $\sigma$ 的作用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E6%8E%A8%E7%90%86%E6%B5%81%E7%A8%8B"><span class="toc-number">8.</span> <span class="toc-text">7. 推理流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E9%A2%84%E6%B5%8B%E5%85%B4%E8%B6%A3"><span class="toc-number">8.1.</span> <span class="toc-text">7.1 预测兴趣</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E4%BB%8E%E5%85%B4%E8%B6%A3%E6%81%A2%E5%A4%8D-CWT"><span class="toc-number">8.2.</span> <span class="toc-text">7.2 从兴趣恢复 CWT</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E6%A0%B9%E6%8D%AE%E8%A7%86%E9%A2%91%E9%95%BF%E5%BA%A6%E5%BE%97%E5%88%B0%E5%AE%9E%E9%99%85%E8%A7%82%E7%9C%8B%E6%97%B6%E9%95%BF"><span class="toc-number">8.3.</span> <span class="toc-text">7.3 根据视频长度得到实际观看时长</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-%E5%B7%A5%E7%A8%8B%E5%90%AB%E4%B9%89"><span class="toc-number">8.4.</span> <span class="toc-text">7.4 工程含义</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E6%95%B0%E6%8D%AE%E9%9B%86%E4%B8%8E%E5%AE%9E%E9%AA%8C%E8%AE%BE%E7%BD%AE"><span class="toc-number">9.</span> <span class="toc-text">8. 数据集与实验设置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E6%95%B0%E6%8D%AE%E9%9B%86%E6%9D%A5%E8%87%AA%E5%93%AA%E9%87%8C"><span class="toc-number">9.1.</span> <span class="toc-text">8.1 数据集来自哪里</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E6%95%B0%E6%8D%AE%E8%BF%87%E6%BB%A4%E4%B8%8E%E5%88%87%E5%88%86"><span class="toc-number">9.2.</span> <span class="toc-text">8.2 数据过滤与切分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-3-%E4%BB%BB%E5%8A%A1%E4%B8%8E%E6%8C%87%E6%A0%87"><span class="toc-number">9.3.</span> <span class="toc-text">8.3 任务与指标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-4-Baseline-%E4%B8%8E-Backbone"><span class="toc-number">9.4.</span> <span class="toc-text">8.4 Baseline 与 Backbone</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C"><span class="toc-number">10.</span> <span class="toc-text">9. 实验结果</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E8%A7%82%E7%9C%8B%E6%97%B6%E9%95%BF%E9%A2%84%E6%B5%8B%EF%BC%88Table-2%EF%BC%89"><span class="toc-number">10.1.</span> <span class="toc-text">9.1 观看时长预测（Table 2）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E5%85%B4%E8%B6%A3%E6%8E%92%E5%BA%8F%EF%BC%88Table-3%EF%BC%89"><span class="toc-number">10.2.</span> <span class="toc-text">9.2 兴趣排序（Table 3）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-%E4%B8%8E%E6%9B%B4%E5%A4%9A-SOTA-%E7%9A%84%E6%AF%94%E8%BE%83%EF%BC%88Table-4%EF%BC%89"><span class="toc-number">10.3.</span> <span class="toc-text">9.3 与更多 SOTA 的比较（Table 4）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-4-%E4%B8%8D%E5%90%8C%E6%97%B6%E9%95%BF%E5%88%86%E6%A1%B6%EF%BC%88Fig-8%EF%BC%89"><span class="toc-number">10.4.</span> <span class="toc-text">9.4 不同时长分桶（Fig. 8）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-5-%E6%B6%88%E8%9E%8D%E5%AE%9E%E9%AA%8C%EF%BC%88Fig-9%EF%BC%89"><span class="toc-number">10.5.</span> <span class="toc-text">9.5 消融实验（Fig. 9）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-6-%E9%99%84%E5%BD%95%E5%88%86%E6%9E%90"><span class="toc-number">10.6.</span> <span class="toc-text">9.6 附录分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-7-%E7%BA%BF%E4%B8%8A-A-B%EF%BC%88Table-5%EF%BC%89"><span class="toc-number">10.7.</span> <span class="toc-text">9.7 线上 A&#x2F;B（Table 5）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E5%AF%B9%E5%B7%A5%E4%B8%9A%E7%95%8C%E7%9A%84%E5%90%AF%E5%8F%91"><span class="toc-number">11.</span> <span class="toc-text">10. 对工业界的启发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E5%90%AF%E5%8F%91%EF%BC%9A%E5%85%88%E5%BB%BA%E6%A8%A1%E6%97%A5%E5%BF%97%E5%A6%82%E4%BD%95%E8%A2%AB%E8%A7%82%E6%B5%8B"><span class="toc-number">11.1.</span> <span class="toc-text">10.1 最重要的启发：先建模日志如何被观测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-2-%E5%AE%8C%E6%92%AD%E5%BA%94%E4%BD%9C%E4%B8%BA%E4%B8%8B%E7%95%8C%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%9C%80%E9%AB%98%E7%AD%89%E7%BA%A7%E7%9A%84%E7%82%B9%E6%A0%87%E7%AD%BE"><span class="toc-number">11.2.</span> <span class="toc-text">10.2 完播应作为下界，而不是最高等级的点标签</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-3-%E4%B8%8A%E7%BA%BF%E5%89%8D%E5%85%88%E5%81%9A%E6%A0%87%E7%AD%BE%E5%AE%A1%E8%AE%A1"><span class="toc-number">11.3.</span> <span class="toc-text">10.3 上线前先做标签审计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-4-%E5%8F%AF%E4%BB%A5%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%B7%A5%E4%B8%9A%E5%8C%96%E7%9A%84%E6%96%B9%E5%90%91"><span class="toc-number">11.4.</span> <span class="toc-text">10.4 可以进一步工业化的方向</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-5-%E6%9C%80%E5%B0%8F%E5%8F%AF%E8%A1%8C%E5%AE%9E%E9%AA%8C%EF%BC%88MVP%EF%BC%89"><span class="toc-number">11.5.</span> <span class="toc-text">10.5 最小可行实验（MVP）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#11-%E6%89%B9%E5%88%A4%E6%80%A7%E5%88%A4%E6%96%AD%E4%B8%8E%E5%B1%80%E9%99%90"><span class="toc-number">12.</span> <span class="toc-text">11. 批判性判断与局限</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#11-1-%E6%88%91%E6%84%BF%E6%84%8F%E7%9B%B8%E4%BF%A1%E7%9A%84%E7%BB%93%E8%AE%BA"><span class="toc-number">12.1.</span> <span class="toc-text">11.1 我愿意相信的结论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#11-2-%E6%88%91%E6%9A%82%E6%97%B6%E4%B8%8D%E6%84%BF%E6%84%8F%E5%AE%8C%E5%85%A8%E7%9B%B8%E4%BF%A1%E7%9A%84%E7%BB%93%E8%AE%BA"><span class="toc-number">12.2.</span> <span class="toc-text">11.2 我暂时不愿意完全相信的结论</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#11-3-%E5%85%B3%E9%94%AE%E5%81%87%E8%AE%BE%E5%8F%AF%E8%83%BD%E5%A4%B1%E6%95%88%E7%9A%84%E5%9C%BA%E6%99%AF"><span class="toc-number">12.3.</span> <span class="toc-text">11.3 关键假设可能失效的场景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#11-4-%E5%AE%9E%E9%AA%8C%E4%B8%8A%E7%9A%84%E4%B8%BB%E8%A6%81%E7%96%91%E7%82%B9"><span class="toc-number">12.4.</span> <span class="toc-text">11.4 实验上的主要疑点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#11-5-%E6%9B%B4%E7%AE%80%E5%8D%95%E7%9A%84%E6%9B%BF%E4%BB%A3%E8%A7%A3%E9%87%8A"><span class="toc-number">12.5.</span> <span class="toc-text">11.5 更简单的替代解释</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-%E5%A4%8D%E7%8E%B0%E5%BB%BA%E8%AE%AE"><span class="toc-number">13.</span> <span class="toc-text">12. 复现建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#12-1-%E6%9C%80%E5%B0%8F%E5%A4%8D%E7%8E%B0%E7%9B%AE%E6%A0%87"><span class="toc-number">13.1.</span> <span class="toc-text">12.1 最小复现目标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#12-2-%E6%9C%80%E9%9A%BE%E5%A4%8D%E7%8E%B0%E7%9A%84%E9%83%A8%E5%88%86"><span class="toc-number">13.2.</span> <span class="toc-text">12.2 最难复现的部分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#12-3-%E6%9C%80%E5%BA%94%E8%AF%A5%E5%85%88%E9%AA%8C%E8%AF%81%E7%9A%84-Claim"><span class="toc-number">13.3.</span> <span class="toc-text">12.3 最应该先验证的 Claim</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#13-%E6%9C%80%E7%BB%88%E8%AF%84%E4%BB%B7"><span class="toc-number">14.</span> <span class="toc-text">13. 最终评价</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#14-%E5%BF%AB%E9%80%9F%E9%97%AE%E7%AD%94"><span class="toc-number">15.</span> <span class="toc-text">14. 快速问答</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Q1%EF%BC%9A%E8%BF%99%E9%87%8C%E6%8C%87%E5%90%91%E7%9A%84%E6%98%AF%E8%A7%82%E7%9C%8B%E7%9F%AD%E8%A7%86%E9%A2%91%E6%97%B6%E9%95%BF%E7%9A%84%E9%97%AE%E9%A2%98%E5%90%97%EF%BC%9F"><span class="toc-number">15.1.</span> <span class="toc-text">Q1：这里指向的是观看短视频时长的问题吗？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q2%EF%BC%9A%E5%AE%9E%E9%AA%8C%E6%95%B0%E6%8D%AE%E9%9B%86%E6%98%AF%E5%93%AA%E9%87%8C%E7%9A%84%EF%BC%9F"><span class="toc-number">15.2.</span> <span class="toc-text">Q2：实验数据集是哪里的？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q3%EF%BC%9A%E5%85%AC%E5%BC%8F%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%99%E6%A0%B7%E8%AE%BE%E8%AE%A1%EF%BC%9F"><span class="toc-number">15.3.</span> <span class="toc-text">Q3：公式为什么这样设计？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q4%EF%BC%9A%E5%AF%B9%E5%B7%A5%E4%B8%9A%E7%95%8C%E6%9C%80%E5%A4%A7%E7%9A%84%E5%90%AF%E5%8F%91%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">15.4.</span> <span class="toc-text">Q4：对工业界最大的启发是什么？</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/" title="Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time">Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time</a><time datetime="2026-08-04T14:20:00.000Z" title="发表于 2026-08-04 22:20:00">2026-08-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/" title="Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation">Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation</a><time datetime="2026-08-04T14:10:00.000Z" title="发表于 2026-08-04 22:10:00">2026-08-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/04/16/%E4%BA%92%E8%81%94%E7%BD%91%E5%B9%BF%E5%91%8A%E5%9F%BA%E7%A1%80/" title="计算广告基础 — 一条广告如何变成一笔生意">计算广告基础 — 一条广告如何变成一笔生意</a><time datetime="2026-04-15T16:00:00.000Z" title="发表于 2026-04-16 00:00:00">2026-04-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/04/12/start/" title="开始">开始</a><time datetime="2026-04-11T16:00:00.000Z" title="发表于 2026-04-12 00:00:00">2026-04-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By Charleslc</span></div><div class="footer_custom_text">用 Hexo + Butterfly 搭建</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.4"></script><script src="/js/main.js?v=5.5.4"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.9/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.0/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.document.state(0)
+      MathJax.texReset()
+      MathJax.typesetPromise()
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script id="canvas_nest" defer="defer" color="0,0,0" opacity="0.5" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
