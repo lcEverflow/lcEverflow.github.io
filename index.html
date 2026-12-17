@@ -1,196 +1,398 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Charles's Blog - Life&amp;Algorithm</title><meta name="author" content="Charleslc"><meta name="copyright" content="Charleslc"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="分享一些学习记录&amp;思考过程">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Charles&#39;s Blog">
-<meta property="og:url" content="https://lceverflow.github.io/index.html">
-<meta property="og:site_name" content="Charles&#39;s Blog">
-<meta property="og:description" content="分享一些学习记录&amp;思考过程">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://lceverflow.github.io/img/avatar.jpg">
-<meta property="article:author" content="Charleslc">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://lceverflow.github.io/img/avatar.jpg"><script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Charles's Blog",
-  "alternateName": [
-    "Life&Algorithm",
-    "lceverflow.github.io"
-  ],
-  "url": "https://lceverflow.github.io/"
-}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://lceverflow.github.io/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.4"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.9/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
-    (() => {
-      
-    const saveToLocal = {
-      set: (key, value, ttl) => {
-        if (!ttl) return
-        const expiry = Date.now() + ttl * 86400000
-        localStorage.setItem(key, JSON.stringify({ value, expiry }))
-      },
-      get: key => {
-        const itemStr = localStorage.getItem(key)
-        if (!itemStr) return undefined
-        const { value, expiry } = JSON.parse(itemStr)
-        if (Date.now() > expiry) {
-          localStorage.removeItem(key)
-          return undefined
-        }
-        return value
-      }
-    }
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chao Li · 计算广告与推荐系统</title>
+  <meta name="author" content="Chao Li">
+  <meta name="description" content="Chao Li 的个人主页，分享计算广告与推荐系统的阅读笔记、论文清单和 macOS 工具。">
+  <meta property="og:title" content="Chao Li · 计算广告与推荐系统">
+  <meta property="og:description" content="Chao Li 的个人主页，分享计算广告与推荐系统的阅读笔记、论文清单和 macOS 工具。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lceverflow.github.io/">
+  <meta property="og:image" content="https://lceverflow.github.io/home/seaside.webp">
+  <link rel="canonical" href="https://lceverflow.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://lceverflow.github.io/">
+  <link rel="alternate" hreflang="en" href="https://lceverflow.github.io/en/">
+  <link rel="icon" href="/home/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/home/fonts/crimson-roman.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/home/fonts/crimson-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      const root = document.documentElement;
+      root.dataset.theme = localStorage.getItem('cl-theme') || 'system';
+      root.dataset.motion = localStorage.getItem('cl-motion') || 'auto';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/home/style.css">
+  <script defer src="/home/site.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v5.4q6 5 12 0V11M22 9v7"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.87-1.35-3.87-1.35-.52-1.34-1.28-1.7-1.28-1.7-1.04-.7.08-.7.08-.7 1.15.1 1.76 1.2 1.76 1.2 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.53-2.55-.3-5.23-1.28-5.23-5.66 0-1.25.45-2.28 1.18-3.08-.13-.3-.51-1.48.11-3.05 0 0 .97-.31 3.16 1.17a10.92 10.92 0 0 1 5.76 0c2.18-1.48 3.15-1.17 3.15-1.17.63 1.57.24 2.75.12 3.05.73.8 1.17 1.83 1.17 3.08 0 4.4-2.69 5.36-5.25 5.65.42.36.78 1.05.78 2.12v3.12c0 .3.21.66.8.55A11.4 11.4 0 0 0 12 .9Z"/></symbol>
+  <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+  <symbol id="i-diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.1"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9 4q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9ZM19 1q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6ZM12 6v14"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><rect x="3" y="3" width="4" height="18" rx="1"/><path d="M7 6h4v15H7M3 8h4m-4 9h4m6-11 4-1 4.5 15-4 1z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14.5" rx="2"/><path d="M8 21h8m-4-3.5V21M2 7h20m-6-2h.5m2 0h.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9h18M8 2v5M16 2v5M8 13h2m4 0h2m-8 4h2"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.4"/><path d="M10 2h4m-2 0v3m6 2 2-2m-8 8.5 3-3.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 32 32"><path d="M27 14.2A12.5 12.5 0 1 1 18.1 5M22 16a7.5 7.5 0 1 1-6.6-6.5M14.5 17 23 8.5l.4-3.5 5-3-.6 3.8 3.2-.1-3.8 4.6-4.1-.2"/><circle cx="14.5" cy="17" r="1.6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 32 32"><rect x="2.5" y="6" width="27" height="20" rx="4"/><path d="M13 11.5v9l8-4.5zM7 29h18"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 32 32"><path d="M3.5 4v23.5H29M7 19l7-8 4.5 4.5L29 5m-7 0h7v7M10 23v-2m6 2v-5m6 5v-6m6 6v-8"/></symbol>
+</svg>
 
-    window.btf = {
-      saveToLocal,
-      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.src = url
-        script.async = true
-        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
-        script.onload = script.onreadystatechange = () => {
-          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
-        }
-        script.onerror = reject
-        document.head.appendChild(script)
-      }),
-      getCSS: (url, id) => new Promise((resolve, reject) => {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = url
-        if (id) link.id = id
-        link.onload = link.onreadystatechange = () => {
-          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
-        }
-        link.onerror = reject
-        document.head.appendChild(link)
-      }),
-      addGlobalFn: (key, fn, name = false, parent = window) => {
-        if (!false && key.startsWith('pjax')) return
-        const globalFn = parent.globalFn || {}
-        globalFn[key] = globalFn[key] || {}
-        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
-        parent.globalFn = globalFn
-      }
-    }
-  
-      
-      const activateDarkMode = () => {
-        document.documentElement.setAttribute('data-theme', 'dark')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
-        }
-      }
-      const activateLightMode = () => {
-        document.documentElement.setAttribute('data-theme', 'light')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
-        }
-      }
+  <a class="skip" href="#about">跳到正文</a>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="page">
+    <aside class="rail">
+      <header class="profile">
+        <a class="portrait" href="#top" aria-label="Chao Li，回到顶部">
+          <img src="/img/avatar.jpg" width="112" height="112" alt="Chao Li">
+        </a>
+        <div class="identity">
+          <a class="name" href="#top">Chao Li</a>
+          <p class="role">广告算法工程师</p>
+          <p class="school"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg> 厦门大学</p>
+          <a class="account" href="https://github.com/lcEverflow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> @lcEverflow</a>
+        </div>
+        <p class="motto" lang="en">Life &amp; Algorithm<span>.</span></p>
+      </header>
+      <nav aria-label="页面导航">
 
-      btf.activateDarkMode = activateDarkMode
-      btf.activateLightMode = activateLightMode
+          <a href="#about" aria-current="location">
+            <span class="number">01</span>
+            <span class="label">关于我</span><span class="short">关于</span>
+          </a>
 
-      const theme = saveToLocal.get('theme')
-    
-          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
-        
-      
-      const asideStatus = saveToLocal.get('aside-status')
-      if (asideStatus !== undefined) {
-        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
-      }
-    
-      
-    const detectApple = () => {
-      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
-        document.documentElement.classList.add('apple')
-      }
-    }
-    detectApple()
-  
-    })()
-  </script><script>const GLOBAL_CONFIG = {
-  root: '/',
-  algolia: undefined,
-  localSearch: undefined,
-  translate: undefined,
-  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
-  copy: {
-    success: '复制成功',
-    error: '复制失败',
-    noSupport: '浏览器不支持'
-  },
-  relativeDate: {
-    homepage: false,
-    post: false
-  },
-  runtime: '',
-  dateSuffix: {
-    just: '刚刚',
-    min: '分钟前',
-    hour: '小时前',
-    day: '天前',
-    month: '个月前'
-  },
-  copyright: undefined,
-  lightbox: 'fancybox',
-  Snackbar: undefined,
-  infinitegrid: {
-    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
-    buttonText: '加载更多'
-  },
-  isPhotoFigcaption: false,
-  islazyloadPlugin: false,
-  isAnchor: false,
-  percent: {
-    toc: true,
-    rightside: false,
-  },
-  autoDarkmode: false
-}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
-  title: 'Charles\'s Blog',
-  isHighlightShrink: false,
-  isToc: false,
-  pageType: 'home'
-}</script><meta name="generator" content="Hexo 8.1.1"></head><body><script>window.paceOptions = {
-  restartOnPushState: false
-}
+          <a href="#research" >
+            <span class="number">02</span>
+            <span class="label">研究兴趣</span><span class="short">研究</span>
+          </a>
 
-btf.addGlobalFn('pjaxSend', () => {
-  Pace.restart()
-}, 'pace_restart')
+          <a href="#updates" >
+            <span class="number">03</span>
+            <span class="label">最新动态</span><span class="short">动态</span>
+          </a>
 
-</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/themes/blue/pace-theme-minimal.min.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">12</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img fixed" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Charles's Blog</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">Charles's Blog</h1></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/" title="Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time">Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-08-04T14:20:00.000Z" title="发表于 2026-08-04 22:20:00">2026-08-04</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/">论文阅读</a></span></div><div class="content"> 本文由 Obsidian 精读笔记同步；方法与因果结构图均采用论文原图。  0. 论文信息与阅读范围 中文意译：通过反事实观看时长消除视频推荐中的时长偏差 作者：Haiyuan Zhao, Guohao Cai, Jieming Zhu, Zhenhua Dong, Jun Xu, Ji-Rong Wen 机构：中国人民大学、华为诺亚方舟实验室 会议：KDD 2024，Research Track，pp. 4455–4466 DOI：10.1145&#x2F;3637528.3671817 论文 PDF：arXiv:2406.07932 代码：hyz20&#x2F;CWM 阅读日期：2...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/" title="Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation">Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-08-04T14:10:00.000Z" title="发表于 2026-08-04 22:10:00">2026-08-04</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/">论文阅读</a></span></div><div class="content"> 本文由 Obsidian 精读笔记同步；方法与因果结构图均采用论文原图。   一句话总结D2Q 把视频时长视为同时影响历史曝光和观看时长的混杂因素，通过“按时长等频分组 → 把观看秒数转成组内分位数 → 共享模型预测分位数 → 组内逆 CDF 恢复秒数”，抑制历史系统对长视频的额外偏好，同时保留长视频天然具有更大观看时长上限这一合理效应。  0. 论文信息与阅读范围   项目 内容    标题 Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation   中文译名 消除视频推荐观看时长预测...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/04/16/%E4%BA%92%E8%81%94%E7%BD%91%E5%B9%BF%E5%91%8A%E5%9F%BA%E7%A1%80/" title="计算广告基础 — 一条广告如何变成一笔生意">计算广告基础 — 一条广告如何变成一笔生意</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-04-15T16:00:00.000Z" title="发表于 2026-04-16 00:00:00">2026-04-16</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B9%BF%E5%91%8A/">广告</a></span></div><div class="content">计算广告基础 — 一条广告如何变成一笔生意[广告的发展]  本文从一个卖零食的小老板「阿强」出发，用他的故事串起广告的前世今生，以及计算广告背后的底层逻辑。读完之后，你会明白：那条刷屏的广告，是怎么一步步变成一笔真实生意的。   第一章：广告为什么存在阿强的烦恼阿强是个卖零食的小老板，在城南的集市摆了一个摊。他的货好、价格公道，但每天来逛的人虽然不少，买单的却寥寥无几——大多数人只是路过，根本不知道他在卖什么。 阿强的问题，其实是一个古老的经济学难题：信息不对称。 他有货，市场上有人需要，但双方不知道彼此的存在。这中间缺了一个「连接器」。 广告，就是这个连接器。 广告存在的底层逻辑只有一...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/04/12/start/" title="开始">开始</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-04-11T16:00:00.000Z" title="发表于 2026-04-12 00:00:00">2026-04-12</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E9%9A%8F%E7%AC%94/">随笔</a></span></div><div class="content">博客正式启动，记录学习与思考。 </div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Charleslc</div><div class="author-info-description">分享一些学习记录&思考过程</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">12</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/lcEverflow"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">分享学习记录 & 思考过程</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/" title="Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time">Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time</a><time datetime="2026-08-04T14:20:00.000Z" title="发表于 2026-08-04 22:20:00">2026-08-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/" title="Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation">Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation</a><time datetime="2026-08-04T14:10:00.000Z" title="发表于 2026-08-04 22:10:00">2026-08-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/04/16/%E4%BA%92%E8%81%94%E7%BD%91%E5%B9%BF%E5%91%8A%E5%9F%BA%E7%A1%80/" title="计算广告基础 — 一条广告如何变成一笔生意">计算广告基础 — 一条广告如何变成一笔生意</a><time datetime="2026-04-15T16:00:00.000Z" title="发表于 2026-04-16 00:00:00">2026-04-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/04/12/start/" title="开始">开始</a><time datetime="2026-04-11T16:00:00.000Z" title="发表于 2026-04-12 00:00:00">2026-04-12</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline">
-            <i class="fas fa-folder-open"></i>
-            <span>分类</span>
-            
+          <a href="#notes" >
+            <span class="number">04</span>
+            <span class="label">文章与笔记</span><span class="short">笔记</span>
+          </a>
+
+          <a href="#projects" >
+            <span class="number">05</span>
+            <span class="label">个人项目</span><span class="short">项目</span>
+          </a>
+
+        <a class="blog-nav" href="/blog/"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>博客<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+      </nav>
+      <div class="settings" hidden>
+        <label class="preference">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>外观</span>
+          <span class="select">
+            <select id="theme" aria-label="外观">
+              <option value="system">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </span>
+        </label>
+        <label class="preference">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>动效</span>
+          <input type="checkbox" role="switch" id="motion" aria-label="动效">
+        </label>
+      </div>
+    </aside>
+
+    <main>
+      <section id="about" aria-labelledby="intro">
+        <div class="top-line">
+          <span class="overline" lang="en">About me</span>
+          <div class="languages">
+            <svg class="icon" aria-hidden="true"><use href="#i-world"/></svg>
+            <a lang="zh-CN" hreflang="zh-CN" href="/" aria-current="page">中文</a>
+            <span aria-hidden="true">/</span>
+            <a lang="en" hreflang="en" href="/en/" >EN</a>
           </div>
-          <ul class="card-category-list" id="aside-cat-list">
-            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%B9%BF%E5%91%8A/"><span class="card-category-list-name">广告</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/"><span class="card-category-list-name">论文阅读</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E9%9A%8F%E7%AC%94/"><span class="card-category-list-name">随笔</span><span class="card-category-list-count">1</span></a></li>
-          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F/" style="font-size: 1.5em; color: #99a9bf">推荐系统</a> <a href="/tags/%E8%A7%82%E7%9C%8B%E6%97%B6%E9%95%BF/" style="font-size: 1.1em; color: #999">观看时长</a> <a href="/tags/Duration-Bias/" style="font-size: 1.5em; color: #99a9bf">Duration Bias</a> <a href="/tags/%E4%BA%92%E8%81%94%E7%BD%91%E5%B9%BF%E5%91%8A/" style="font-size: 1.1em; color: #999">互联网广告</a> <a href="/tags/%E5%BF%AB%E6%89%8B/" style="font-size: 1.1em; color: #999">快手</a> <a href="/tags/D2Q/" style="font-size: 1.1em; color: #999">D2Q</a> <a href="/tags/%E6%97%A5%E5%B8%B8/" style="font-size: 1.1em; color: #999">日常</a> <a href="/tags/%E5%9B%A0%E6%9E%9C%E6%8E%A8%E6%96%AD/" style="font-size: 1.1em; color: #999">因果推断</a> <a href="/tags/CWM/" style="font-size: 1.1em; color: #999">CWM</a> <a href="/tags/%E8%A7%82%E7%9C%8B%E6%97%B6%E9%95%BF%E9%A2%84%E4%BC%B0/" style="font-size: 1.1em; color: #999">观看时长预估</a> <a href="/tags/%E8%A7%86%E9%A2%91%E6%8E%A8%E8%8D%90/" style="font-size: 1.1em; color: #999">视频推荐</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E5%B9%BF%E5%91%8A/" style="font-size: 1.1em; color: #999">计算广告</a></div></div><div class="card-widget card-archives">
-    <div class="item-headline">
-      <i class="fas fa-archive"></i>
-      <span>归档</span>
-      
-    </div>
-  
-    <ul class="card-archive-list">
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/08/">
-            <span class="card-archive-list-date">
-              八月 2026
-            </span>
-            <span class="card-archive-list-count">2</span>
-          </a>
-        </li>
-      
-        <li class="card-archive-list-item">
-          <a class="card-archive-list-link" href="/archives/2026/04/">
-            <span class="card-archive-list-date">
-              四月 2026
-            </span>
-            <span class="card-archive-list-count">2</span>
-          </a>
-        </li>
-      
-    </ul>
-  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">4</div></div><div class="webinfo-item"><div class="item-name">本站总字数 :</div><div class="item-count">18.8k</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-08-04T14:28:07.853Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2026 By Charleslc</span></div><div class="footer_custom_text">用 Hexo + Butterfly 搭建</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.4"></script><script src="/js/main.js?v=5.5.4"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.9/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><script id="canvas_nest" defer="defer" color="0,0,0" opacity="0.5" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/dist/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
+        </div>
+        <div class="hero">
+          <div class="intro">
+            <h1 id="intro" lang="en">Computational Advertising<span>.</span><br><em>LLMs × Recommendation.</em></h1>
+
+              <p>你好，我是 <strong>Chao Li</strong>，2025 年硕士毕业，现在做<strong>广告算法</strong>。我关注大语言模型如何改进广告投放和内容推荐。</p>
+              <p>我在这里分享论文阅读笔记，记录工作中遇到的算法问题，也写一些自己日常用的 macOS 小工具。</p>
+
+            <div class="actions">
+              <a class="primary" href="#notes"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>阅读笔记</a>
+              <a href="https://github.com/lcEverflow"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+            </div>
+          </div>
+          <div class="illustration">
+            <img src="/home/seaside.webp" width="1080" height="864" alt="" fetchpriority="high">
+            <svg class="trail" viewBox="0 0 210 85" fill="none" aria-hidden="true">
+              <path d="M3 74C50 71 112 12 78 12S59 91 171 20" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="4 6"/>
+            </svg>
+            <button class="plane" type="button" aria-label="放飞纸飞机" title="放飞纸飞机" disabled>
+              <svg viewBox="0 0 56 50" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+                <path d="m3 20 49-16-20 41-8-16-11 8 3-13Z" fill="var(--pale)"/>
+                <path d="M16 24 52 4 24 29l-11 8Z" fill="var(--fold)"/><path d="m13 37 6-11 5 3"/>
+              </svg>
+            </button>
+            <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="research" aria-labelledby="research-title">
+        <h2 id="research-title" lang="en">Research interests<span>.</span></h2>
+        <div class="interests">
+
+            <article>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>计算广告</h3>
+              <p>从竞价到成交，点击率和转化率如何影响广告主的出价？</p>
+              <a class="text-link" href="/2026/04/16/互联网广告基础/">计算广告入门<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+            </article>
+
+            <article>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg>视频推荐</h3>
+              <p>看完十秒短片和看长视频的前十秒，代表同样的兴趣吗？</p>
+              <a class="text-link" href="#notes">时长偏差笔记<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+            </article>
+
+            <article>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg>长期价值建模</h3>
+              <p>除了当下的点击，如何把后续留存和转化也纳入精排模型？</p>
+              <a class="text-link" href="https://github.com/lcEverflow/awesome-recsys-papers/blob/main/topics/LTV-and-fine-ranking.md">LTV 论文选读<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+            </article>
+
+        </div>
+      </section>
+
+      <section id="updates" aria-labelledby="updates-title">
+        <h2 id="updates-title" lang="en">Recent updates<span>.</span></h2>
+        <ol class="timeline">
+
+            <li>
+              <time datetime="2026-12-01">2026.12.01</time>
+              <div>发布 <a href="https://github.com/lcEverflow/agentbar/releases/tag/v0.11.0">AgentBar v0.11.0</a>，在 macOS 菜单栏查看多个 Codex 账号的用量。</div>
+            </li>
+
+            <li>
+              <time datetime="2026-08-31">2026.08.31</time>
+              <div>整理了 <a href="https://github.com/lcEverflow/awesome-recsys-papers">Awesome RecSys Papers</a>，收录四个会议的 1,501 篇论文。</div>
+            </li>
+
+            <li>
+              <time datetime="2026-08-04">2026.08.04</time>
+              <div>写了 <a href="#notes">CWM 和 D2Q 的阅读笔记</a>，比较两种处理视频时长偏差的方法。</div>
+            </li>
+
+            <li>
+              <time datetime="2026-07-19">2026.07.19</time>
+              <div>发布 <a href="https://github.com/lcEverflow/FocusFlow/releases/tag/v1.2.1">FocusFlow v1.2.1</a>，任务达到预计时长后可自动归档。</div>
+            </li>
+
+            <li>
+              <time datetime="2026-04-12">2026.04.12</time>
+              <div>写下 <a href="/2026/04/12/start/">第一篇博客</a>，开始记录学习与思考。</div>
+            </li>
+
+        </ol>
+        <button type="button" class="text-link more" hidden aria-expanded="false" data-more="更早动态" data-less="收起"><span></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </section>
+
+      <section id="notes" aria-labelledby="notes-title">
+        <div class="section-head">
+          <h2 id="notes-title" lang="en">Notes &amp; essays<span>.</span></h2>
+          <a class="text-link" href="/blog/">进入博客<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+        </div>
+        <form role="search" hidden>
+          <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="query" placeholder="搜索标题、标签、关键词" aria-label="搜索文章">
+          </label>
+          <span class="select">
+            <select id="category" aria-label="文章分类">
+              <option value="">全部分类</option>
+
+                <option value="论文阅读">论文阅读</option>
+
+                <option value="广告">广告</option>
+
+                <option value="随笔">随笔</option>
+
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </span>
+          <button type="reset">重置</button>
+        </form>
+        <p class="empty" hidden role="status">没有匹配的文章。换个关键词，或重置筛选条件。</p>
+        <div class="entries">
+
+            <article class="entry" data-keys="Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time 推荐系统 视频推荐 观看时长 Duration Bias CWM 论文阅读" data-category="论文阅读">
+
+                <div class="figures">
+
+                    <a class="figure" href="/img/papers/cwm/figure-7.png" title="图 7 · CWM 的训练与推理流程" data-source="Zhao et al. · KDD 2024" data-pdf="https://arxiv.org/pdf/2406.07932">
+
+                        <img loading="lazy" src="/img/papers/cwm/figure-7.png" alt="图 7 · CWM 的训练与推理流程"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+
+                    </a>
+
+                </div>
+
+              <div class="details">
+                <div class="meta">
+                  <span>论文阅读</span>
+                  <b>CWM</b> · KDD 2024
+                  <time datetime="2026-08-04">2026.08.04</time>
+                </div>
+                <h3><a href="/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/">Counteracting Duration Bias in Video Recommendation via Counterfactual Watch Time</a></h3>
+                <p>如果视频还没结束，用户会继续看多久？CWM 用反事实观看时长估计被片长截断的兴趣。</p>
+
+                  <div class="resources">
+                    <a class="text-link" href="/2026/08/04/Counteracting-Duration-Bias-via-Counterfactual-Watch-Time/">读笔记<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+                    <a class="text-link" href="https://arxiv.org/pdf/2406.07932">PDF<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+                    <a class="text-link" href="https://github.com/hyz20/CWM">代码<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+                  </div>
+
+              </div>
+            </article>
+
+            <article class="entry" data-keys="Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation 推荐系统 Duration Bias 快手 观看时长预估 因果推断 D2Q 论文阅读" data-category="论文阅读">
+
+                <div class="figures">
+
+                    <a class="figure" href="/img/papers/d2q/figure-5.png" title="图 5 · 三种 D2Q 模型结构" data-source="Zhan et al. · KDD 2022" data-pdf="https://arxiv.org/pdf/2206.06003">
+
+                        <img loading="lazy" src="/img/papers/d2q/figure-5.png" alt="图 5 · 三种 D2Q 模型结构"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+
+                    </a>
+
+                    <a class="figure" href="/img/papers/d2q/figure-4.png" title="图 4 · 视频时长的混杂效应与后门调整" data-source="Zhan et al. · KDD 2022" data-pdf="https://arxiv.org/pdf/2206.06003">
+
+                        <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>图 4 · 视频时长的混杂效应与后门调整
+
+                    </a>
+
+                </div>
+
+              <div class="details">
+                <div class="meta">
+                  <span>论文阅读</span>
+                  <b>D2Q</b> · KDD 2022
+                  <time datetime="2026-08-04">2026.08.04</time>
+                </div>
+                <h3><a href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/">Deconfounding Duration Bias in Watch-time Prediction for Video Recommendation</a></h3>
+                <p>D2Q 把长度相近的视频放在一起，用组内分位数衡量观看时长，再把预测值换算成秒。</p>
+
+                  <div class="resources">
+                    <a class="text-link" href="/2026/08/04/Deconfounding-Duration-Bias-in-Watch-time-Prediction/">读笔记<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+                    <a class="text-link" href="https://arxiv.org/pdf/2206.06003">PDF<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+                    <a class="text-link" href="https://github.com/MorganSQ/Ks-D2Q">代码<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+                  </div>
+
+              </div>
+            </article>
+
+            <article class="entry" data-keys="计算广告基础 — 一条广告如何变成一笔生意 计算广告 互联网广告 广告" data-category="广告">
+
+              <div class="details">
+                <div class="meta">
+                  <span>广告</span>
+
+                  <time datetime="2026-04-16">2026.04.16</time>
+                </div>
+                <h3><a href="/2026/04/16/互联网广告基础/">计算广告基础 — 一条广告如何变成一笔生意</a></h3>
+                <p>跟着零食店老板阿强走一遍广告投放，看看平台如何召回、排序、竞价和计费。</p>
+
+              </div>
+            </article>
+
+            <article class="entry" data-keys="开始 日常 随笔" data-category="随笔">
+
+              <div class="details">
+                <div class="meta">
+                  <span>随笔</span>
+
+                  <time datetime="2026-04-12">2026.04.12</time>
+                </div>
+                <h3><a href="/2026/04/12/start/">开始</a></h3>
+                <p>博客的第一篇随笔。</p>
+
+              </div>
+            </article>
+
+        </div>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <div class="section-head">
+          <h2 id="projects-title" lang="en">Selected projects<span>.</span></h2>
+          <a class="text-link" href="https://github.com/lcEverflow?tab=repositories">全部仓库<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+        </div>
+        <div class="projects">
+
+            <a href="https://github.com/lcEverflow/awesome-recsys-papers">
+              <svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>
+              <div>
+                <h3>Awesome RecSys Papers<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></h3>
+                <p>按年份和会议整理 KDD、WWW、SIGIR、RecSys 的论文，标注口头报告、获奖论文和长期价值相关工作。</p>
+                <small>论文集</small>
+              </div>
+            </a>
+
+            <a href="https://github.com/lcEverflow/agentbar">
+              <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>
+              <div>
+                <h3>AgentBar<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></h3>
+                <p>在 macOS 菜单栏查看多个 Codex 账号的剩余额度和下次重置时间。</p>
+                <small>Python</small>
+              </div>
+            </a>
+
+            <a href="https://github.com/lcEverflow/FocusFlow">
+              <svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg>
+              <div>
+                <h3>FocusFlow<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></h3>
+                <p>用预计工时安排番茄钟，把每次专注的时间累加到任务进度里。</p>
+                <small>Swift</small>
+              </div>
+            </a>
+
+            <a href="https://github.com/lcEverflow/CountdownBar">
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+              <div>
+                <h3>CountdownBar<svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></h3>
+                <p>在菜单栏管理今日任务，按自定义分类查看重要日子的倒计时。</p>
+                <small>Swift</small>
+              </div>
+            </a>
+
+        </div>
+      </section>
+      <footer>
+        <span>© 2026 Chao Li</span>
+        <a href="/archives/">文章归档</a>
+        <a href="/tags/">标签</a>
+        <a class="text-link" href="#top">回到顶部<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
+      </footer>
+    </main>
+  </div>
+  <dialog aria-labelledby="caption">
+    <div><strong id="caption"></strong><form method="dialog"><button aria-label="关闭大图" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
+    <a class="full-figure" title="打开原图"></a>
+    <a class="text-link"><span></span><svg class="icon" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+  </dialog>
+</body>
+</html>
